@@ -1,0 +1,12 @@
+# Binarios
+/selfhost
+/selfhost.exe
+/dist/
+
+# Go
+*.test
+*.out
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

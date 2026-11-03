@@ -1,0 +1,105 @@
+// Package cli implements the selfhost command-line interface.
+//
+// Contract (PLAN.md, sección 4): todos los subcomandos aceptan --json y
+// respetan los códigos de salida 0 (éxito), 1 (error) y 2 (requiere
+// confirmación).
+package cli
+
+import (
+	"flag"
+	"fmt"
+	"io"
+)
+
+// Códigos de salida compartidos por todos los subcomandos.
+const (
+	ExitOK          = 0
+	ExitError       = 1
+	ExitNeedConfirm = 2
+)
+
+// ctx agrupa las opciones globales y los streams de salida.
+type ctx struct {
+	json   bool
+	out    io.Writer
+	errOut io.Writer
+}
+
+// Run ejecuta la CLI y devuelve el código de salida del proceso.
+func Run(args []string, stdout, stderr io.Writer) int {
+	c := &ctx{out: stdout, errOut: stderr}
+	rest := args
+
+	// --json global, aceptado antes del subcomando.
+	if len(rest) > 0 && rest[0] == "--json" {
+		c.json = true
+		rest = rest[1:]
+	}
+
+	if len(rest) == 0 {
+		usage(stderr)
+		return ExitError
+	}
+
+	cmd, cmdArgs := rest[0], rest[1:]
+	switch cmd {
+	case "publish":
+		return c.cmdPublish(cmdArgs)
+	case "status":
+		return c.cmdStatus(cmdArgs)
+	case "logs":
+		return c.cmdLogs(cmdArgs)
+	case "stop":
+		return c.cmdStop(cmdArgs)
+	case "autostart":
+		return c.cmdAutostart(cmdArgs)
+	case "doctor":
+		return c.cmdDoctor(cmdArgs)
+	case "install-skill":
+		return c.cmdInstallSkill(cmdArgs)
+	case "daemon":
+		return c.cmdDaemon(cmdArgs)
+	case "help", "-h", "--help":
+		usage(stdout)
+		return ExitOK
+	default:
+		fmt.Fprintf(stderr, "selfhost: comando desconocido %q\n", cmd)
+		usage(stderr)
+		return ExitError
+	}
+}
+
+// newFlagSet crea un FlagSet de subcomando que ya acepta --json.
+func (c *ctx) newFlagSet(name string) *flag.FlagSet {
+	fs := flag.NewFlagSet(name, flag.ContinueOnError)
+	fs.SetOutput(c.errOut)
+	fs.BoolVar(&c.json, "json", false, "salida JSON estable")
+	return fs
+}
+
+// pending es el comportamiento de los stubs (H0).
+func (c *ctx) pending(name string) int {
+	fmt.Fprintf(c.errOut, "selfhost %s: pendiente de implementar (ver docs/PROGRESS.md)\n", name)
+	return ExitError
+}
+
+func usage(w io.Writer) {
+	fmt.Fprint(w, `selfhost publica una carpeta de tu PC como sitio web.
+
+Uso:
+  selfhost publish <carpeta> [flags]   publica una carpeta (sin --yes: muestra el resumen y sale con código 2)
+  selfhost status [--json]             estado de todos los sitios
+  selfhost logs <sitio> [--json]       últimos eventos de un sitio
+  selfhost stop <sitio> | --all        detiene y despublica
+  selfhost autostart on|off            registra o quita el inicio automático del demonio
+  selfhost doctor [--fix] [--json]     revisa requisitos; --fix descarga cloudflared
+  selfhost install-skill [--project <carpeta>]  copia la skill a los agentes detectados
+  selfhost daemon                      uso interno: proceso de larga vida
+
+Flags comunes:
+  --json    salida JSON estable
+  --help    esta ayuda
+
+Códigos de salida: 0 éxito, 1 error, 2 requiere confirmación.
+`)
+}
