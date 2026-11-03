@@ -1,13 +1,10 @@
 package cli
 
 import (
-	"context"
 	"flag"
 	"fmt"
-	"net"
 	"net/http"
 	"os"
-	"os/signal"
 	"path/filepath"
 	"strings"
 	"time"
@@ -26,6 +23,7 @@ type publishOpts struct {
 	maxFileSize  int64
 	publicURL    string
 	tunnelToken  string
+	fallback     string
 }
 
 // cmdPublish implementa `selfhost publish`.
@@ -38,8 +36,9 @@ func (c *ctx) cmdPublish(args []string) int {
 	fs.BoolVar(&opts.yes, "yes", false, "publicar sin pedir confirmación")
 	fs.BoolVar(&opts.allowSecrets, "allow-secrets", false, "publicar aunque el escáner encuentre secretos")
 	fs.Int64Var(&opts.maxFileSize, "max-file-size", 0, "tamaño máximo de archivo en bytes (0 = 64 MiB)")
-	fs.StringVar(&opts.publicURL, "public-url", "", "URL pública para el modo named")
+	fs.StringVar(&opts.publicURL, "public-url", "", "URL pública para el modo named (https://...)")
 	fs.StringVar(&opts.tunnelToken, "tunnel-token", "", "token del túnel named (nunca se loguea)")
+	fs.StringVar(&opts.fallback, "fallback", "", "orden de respaldo de modos separado por comas (p. ej. quick,ssh)")
 	if err := fs.Parse(reorderArgs(fs, args)); err != nil {
 		if err == flag.ErrHelp {
 			return ExitOK
@@ -56,6 +55,15 @@ func (c *ctx) cmdPublish(args []string) int {
 		fmt.Fprintf(c.errOut, "selfhost publish: modo inválido %q (quick, named o ssh)\n", opts.mode)
 		return ExitError
 	}
+	modes := opts.fallbackModes()
+	for _, m := range modes {
+		switch m {
+		case "quick", "named", "ssh":
+		default:
+			fmt.Fprintf(c.errOut, "selfhost publish: modo de respaldo inválido %q\n", m)
+			return ExitError
+		}
+	}
 
 	folder := fs.Arg(0)
 	abs, err := filepath.Abs(folder)
@@ -68,11 +76,7 @@ func (c *ctx) cmdPublish(args []string) int {
 		fmt.Fprintf(c.errOut, "selfhost publish: no existe %s (el agente debe generar el sitio en <carpeta>/site/)\n", siteDir)
 		return ExitError
 	}
-
-	// La configuración se lee del source: la release la excluye (.selfhost.json
-	// es dotfile) y el servidor nunca la sirve.
-	cfg, err := loadSiteConfig(siteDir)
-	if err != nil {
+	if _, err := loadSiteConfig(siteDir); err != nil {
 		fmt.Fprintf(c.errOut, "selfhost publish: %v\n", err)
 		return ExitError
 	}
@@ -91,6 +95,8 @@ func (c *ctx) cmdPublish(args []string) int {
 		return ExitError
 	}
 
+	// El resumen se arma localmente (stage + escáner); el demonio repite el
+	// proceso al confirmar, así el resumen es fiel a lo que se va a exponer.
 	sum, err := (&release.Store{Dir: releasesDir}).Publish(siteDir, release.Options{
 		MaxFileSize:  opts.maxFileSize,
 		AllowSecrets: opts.allowSecrets,
@@ -110,7 +116,51 @@ func (c *ctx) cmdPublish(args []string) int {
 		return ExitNeedConfirm
 	}
 
-	return c.serveLocal(name, siteDir, sum.ReleaseDir, cfg, opts)
+	client, err := c.ensureDaemon()
+	if err != nil {
+		fmt.Fprintf(c.errOut, "selfhost publish: %v\n", err)
+		return ExitError
+	}
+	req := map[string]any{
+		"name":         name,
+		"folder":       abs,
+		"siteDir":      siteDir,
+		"mode":         opts.mode,
+		"port":         opts.port,
+		"allowSecrets": opts.allowSecrets,
+		"maxFileSize":  opts.maxFileSize,
+		"publicURL":    opts.publicURL,
+		"tunnelToken":  opts.tunnelToken,
+		"modes":        modes,
+	}
+	var resp publishResp
+	if _, err := client.do(http.MethodPost, "/publish", req, &resp); err != nil {
+		fmt.Fprintf(c.errOut, "selfhost publish: %v\n", err)
+		return ExitError
+	}
+
+	publicURL := c.waitPublicURL(client, name)
+
+	if c.json {
+		c.outputJSON(map[string]any{
+			"site":      resp.Site,
+			"mode":      resp.Mode,
+			"localUrl":  resp.LocalURL,
+			"publicUrl": publicURL,
+		})
+		return ExitOK
+	}
+	fmt.Fprintf(c.out, "Sitio %q publicado.\n", resp.Site)
+	fmt.Fprintf(c.out, "Local: %s\n", resp.LocalURL)
+	if publicURL != "" {
+		fmt.Fprintf(c.out, "Público: %s\n", publicURL)
+	} else {
+		fmt.Fprintln(c.out, "El túnel todavía no tiene URL; mirá `selfhost status`.")
+	}
+	if resp.Mode == "quick" {
+		fmt.Fprintln(c.errOut, "Aviso: el modo quick usa una URL temporal de Cloudflare, pensada solo para pruebas.")
+	}
+	return ExitOK
 }
 
 // loadSiteConfig lee .selfhost.json si existe (validación estricta).
@@ -165,69 +215,65 @@ func (c *ctx) printPublishSummary(sum release.Summary, opts publishOpts) {
 	}
 }
 
-// serveLocal sirve la release en local (H1: sin túnel todavía).
-func (c *ctx) serveLocal(name, siteDir, releaseDir string, cfg server.SiteConfig, opts publishOpts) int {
-	addr := fmt.Sprintf("127.0.0.1:%d", opts.port)
-	if opts.port == 0 {
-		p, err := freePort()
-		if err != nil {
-			fmt.Fprintf(c.errOut, "selfhost publish: %v\n", err)
-			return ExitError
-		}
-		addr = fmt.Sprintf("127.0.0.1:%d", p)
-	}
-	srv, err := server.New(server.Options{Root: releaseDir, Addr: addr, SiteConfig: cfg})
-	if err != nil {
-		fmt.Fprintf(c.errOut, "selfhost publish: %v\n", err)
-		return ExitError
-	}
-	errCh := make(chan error, 1)
-	go func() { errCh <- srv.Serve() }()
-
-	localURL := "http://" + srv.Addr()
-	deadline := time.Now().Add(5 * time.Second)
-	for {
-		resp, err := http.Get(localURL + "/")
-		if err == nil {
-			resp.Body.Close()
-			break
-		}
-		if time.Now().After(deadline) {
-			fmt.Fprintf(c.errOut, "selfhost publish: el servidor local no arrancó: %v\n", err)
-			return ExitError
-		}
-		time.Sleep(50 * time.Millisecond)
-	}
-
-	if c.json {
-		c.outputJSON(map[string]any{"site": name, "mode": opts.mode, "localUrl": localURL, "releaseDir": releaseDir})
-	} else {
-		fmt.Fprintf(c.out, "Sirviendo %q en %s (local; el túnel llega en los próximos hitos). Ctrl+C para detener.\n", name, localURL)
-	}
-
-	sig := make(chan os.Signal, 1)
-	signal.Notify(sig, os.Interrupt)
-	select {
-	case <-sig:
-	case err := <-errCh:
-		fmt.Fprintf(c.errOut, "selfhost publish: el servidor terminó: %v\n", err)
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	if err := srv.Shutdown(ctx); err != nil {
-		fmt.Fprintf(c.errOut, "selfhost publish: shutdown: %v\n", err)
-		return ExitError
-	}
-	return ExitOK
+// publishResp es la respuesta de POST /publish.
+type publishResp struct {
+	Site     string `json:"site"`
+	Mode     string `json:"mode"`
+	LocalURL string `json:"localUrl"`
 }
 
-func freePort() (int, error) {
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		return 0, err
+// statusResp es la respuesta de GET /status.
+type statusResp struct {
+	Sites []struct {
+		Name         string `json:"name"`
+		Mode         string `json:"mode"`
+		Port         int    `json:"port"`
+		LocalURL     string `json:"localUrl"`
+		PublicURL    string `json:"publicUrl"`
+		Status       string `json:"status"`
+		Healthy      bool   `json:"healthy"`
+		CreatedAt    string `json:"createdAt"`
+		LastRecovery string `json:"lastRecovery"`
+	} `json:"sites"`
+}
+
+// waitPublicURL espera (hasta 60 s) a que el estado muestre la URL pública.
+func (c *ctx) waitPublicURL(client *daemonClient, name string) string {
+	deadline := time.Now().Add(60 * time.Second)
+	for time.Now().Before(deadline) {
+		var st statusResp
+		if _, err := client.do(http.MethodGet, "/status", nil, &st); err == nil {
+			for _, s := range st.Sites {
+				if s.Name == name && s.PublicURL != "" {
+					return s.PublicURL
+				}
+			}
+		}
+		time.Sleep(time.Second)
 	}
-	defer ln.Close()
-	return ln.Addr().(*net.TCPAddr).Port, nil
+	return ""
+}
+
+func (o *publishOpts) fallbackModes() []string {
+	if o.fallback != "" {
+		var out []string
+		for _, m := range strings.Split(o.fallback, ",") {
+			if m = strings.TrimSpace(m); m != "" {
+				out = append(out, m)
+			}
+		}
+		if len(out) > 0 {
+			return out
+		}
+	}
+	switch o.mode {
+	case "named":
+		return []string{"named", "ssh"}
+	case "ssh":
+		return []string{"ssh"}
+	default:
+		return []string{"quick", "ssh"}
+	}
 }
 
 // sanitizeName normaliza un nombre de sitio: minúsculas, letras, números,

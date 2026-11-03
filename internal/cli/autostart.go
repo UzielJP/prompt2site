@@ -1,15 +1,56 @@
 package cli
 
-import "flag"
+import (
+	"flag"
+	"fmt"
+	"os"
+
+	"selfhost/internal/autostart"
+)
 
 // cmdAutostart implementa `selfhost autostart on|off`.
 func (c *ctx) cmdAutostart(args []string) int {
 	fs := c.newFlagSet("autostart")
-	if err := fs.Parse(args); err != nil {
+	if err := fs.Parse(reorderArgs(fs, args)); err != nil {
 		if err == flag.ErrHelp {
 			return ExitOK
 		}
 		return ExitError
 	}
-	return c.pending("autostart")
+	if fs.NArg() != 1 {
+		fmt.Fprintln(c.errOut, "selfhost autostart: se espera on u off")
+		return ExitError
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		fmt.Fprintf(c.errOut, "selfhost autostart: %v\n", err)
+		return ExitError
+	}
+	switch fs.Arg(0) {
+	case "on":
+		if err := autostart.New().Install(exe); err != nil {
+			fmt.Fprintf(c.errOut, "selfhost autostart: %v\n", err)
+			return ExitError
+		}
+		if c.json {
+			c.outputJSON(map[string]any{"autostart": true})
+		} else {
+			fmt.Fprintln(c.out, "Inicio automático activado.")
+		}
+		return ExitOK
+	case "off":
+		if err := autostart.New().Remove(); err != nil {
+			fmt.Fprintf(c.errOut, "selfhost autostart: %v\n", err)
+			return ExitError
+		}
+		if c.json {
+			c.outputJSON(map[string]any{"autostart": false})
+		} else {
+			fmt.Fprintln(c.out, "Inicio automático desactivado.")
+		}
+		return ExitOK
+	default:
+		fmt.Fprintln(c.errOut, "selfhost autostart: se espera on u off")
+		return ExitError
+	}
 }

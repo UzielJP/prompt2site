@@ -4,8 +4,8 @@
 |---|---|---|
 | H0: Esqueleto | ✅ | Módulo Go 1.27, CLI con 8 subcomandos (stubs), CI en 3 SO, licencias, docs base. |
 | H1: Servidor + release | ✅ | server seguro (traversal/symlinks/MIME/Range/ETag/SPA/cleanUrls/cabeceras), release (exclusiones, escáner, swap + 3), publish local con códigos 0/1/2. |
-| H2: Túnel quick + doctor | ⏳ | |
-| H3: Demonio + supervisor + autostart | ⏳ | |
+| H2: Túnel quick + doctor | ✅ | Interfaz Tunnel, quick.go (URL + fallback QUIC→http2), binary.go (descarga oficial verificada), doctor --fix. Flags verificados con binario real. |
+| H3: Demonio + supervisor + autostart | ✅ | API local con token, state.json 0600, supervisor §7 (tests con reloj falso), reconciliación, status/logs/stop, autostart 3 SO, matado de árboles. |
 | H4: named y ssh | ⏳ | |
 | H5: Skill, instaladores y docs | ⏳ | |
 | Auditoría final (sección 11) | ⏳ | |

@@ -37,3 +37,60 @@ menores, decidir y registrar acá.
 - **Retención: últimas 3 releases** archivadas (`r-*`).
 - **Estado en H1**: el directorio de releases ya vive bajo el directorio de
   estado (`state.Dir()`); el `state.json` completo llega en H3.
+
+## H2
+
+- **[V] Checksums de cloudflared**: Cloudflare publica los SHA256 en las
+  notas de cada release de GitHub (formato `<asset>: <sha256>`, sección
+  "SHA256 Checksums"; verificado el 2026-11-03 en la release 2026.10.7).
+  La descarga consulta la API oficial de releases y verifica contra esas
+  notas; sin checksum publicado se rechaza la descarga.
+- **[V] Flag `--protocol`**: verificado con el binario real 2026.10.7
+  (descargado y con checksum verificado). No aparece en `--help` (flag
+  oculto), pero se acepta: un flag inventado da "flag provided but not
+  defined" y `--protocol http2` no. Corroborado por el commit TUN-6938 de
+  cloudflared y la opción `services.cloudflared.tunnels.<name>.protocol` de
+  nixpkgs (valores: auto, http2, h2mux, quic). quick.go intenta QUIC y, si
+  el proceso muere sin URL, reintenta con http2.
+- **[V] `--no-autoupdate`**: verificado con `--help` del binario real.
+- **[V] `--token` y `--token-file`**: verificados con `--help` (H4 usa
+  `--token-file` para no exponer el token en la línea de comandos).
+- **No hay asset windows-arm64** en las releases (verificado en 2026.10.7):
+  esa plataforma recibe un error claro que indica instalación manual.
+- **cloudflared se descarga a `<estado>/bin`** y se busca primero en el PATH
+  y luego en ese cache.
+- **Readiness**: quick.go sondea la URL pública hasta 60 s y emite
+  `EventReady`; el supervisor también la verifica en cada ciclo.
+- **Prueba manual con el binario real** (sin red en tests): `selfhost doctor
+  --fix` descarga cloudflared verificado; la exposición real se prueba con
+  `selfhost publish <carpeta> --yes` (pide confirmación antes) una vez que
+  H3 conecta el túnel a `publish`.
+
+## H3
+
+- **Demonio**: API HTTP solo en 127.0.0.1 con token aleatorio (32 hex) en
+  `daemon.json` (0600); la CLI lo lanza despegado (sin consola en Windows) y
+  habla por `X-Selfhost-Token`. Nunca se loguea el token.
+- **Puerto del demonio**: efímero (0), se persiste en `daemon.json`.
+- **Un solo demonio**: si `daemon.json` está vivo, el segundo arranque se
+  rechaza.
+- **Huérfanos**: se matan por PID con el árbol completo (taskkill /T /F en
+  Windows —documentado por Microsoft—, kill del grupo de procesos en Unix);
+  por nombre solo se detecta otro demonio propio (no se matan cloudflared
+  ajenos).
+- **Reconciliación**: los sitios con `status: running` se relanzan al
+  arrancar; al cerrar el demonio NO se cambia el estado, así los sitios
+  vuelven solos (autostart/reinicio).
+- **Parámetros del supervisor**: los valores de PLAN.md §7 (20 s, 3 s/8 s,
+  3 reinicios en 5 min, 3 fallos públicos, 60 s esperando URL, backoff
+  5 s × 2^n tope 5 min, jitter ±20 %). Detección de suspensión: salto de
+  reloj > 1 min → chequeo inmediato + reinicio del túnel.
+- **Respaldo**: tras N=3 fallos de túnel se rota al modo siguiente del orden
+  configurable (por defecto quick→ssh, named→ssh); si es el último modo se
+  sigue reintentando con backoff.
+- **Puerto del sitio**: se asigna al publicar y se conserva en las
+  republicaciones; el servidor se reinicia en el mismo puerto.
+- **Logs**: anillo de 500 eventos por sitio en memoria + archivo JSONL en
+  `<estado>/logs/`; nunca incluyen tokens.
+- **`stop`**: marca el sitio `stopped` (no vuelve en la reconciliación);
+  el cierre del demonio no cambia estados.

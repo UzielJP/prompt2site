@@ -1,10 +1,45 @@
+// Package state resuelve el directorio de estado de selfhost (~/.selfhost o
+// el directorio de configuración del usuario en Windows), las rutas de
+// releases por sitio y persiste state.json con permisos restrictivos.
 package state
 
 import (
+	"encoding/json"
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
 )
+
+// Site describe un sitio publicado.
+type Site struct {
+	Name         string            `json:"name"`
+	Folder       string            `json:"folder"`
+	SiteDir      string            `json:"siteDir"`
+	Mode         string            `json:"mode"`
+	Port         int               `json:"port"`
+	PublicURL    string            `json:"publicURL,omitempty"`
+	TunnelToken  string            `json:"tunnelToken,omitempty"` // named; 0600, nunca en logs
+	Status       string            `json:"status"`                // "running" | "stopped"
+	ReleaseDir   string            `json:"releaseDir,omitempty"`
+	CreatedAt    string            `json:"createdAt,omitempty"`
+	LastRecovery string            `json:"lastRecovery,omitempty"`
+	TunnelPID    int               `json:"tunnelPID,omitempty"`
+	SPA          bool              `json:"spa,omitempty"`
+	CleanURLs    bool              `json:"cleanUrls,omitempty"`
+	Headers      map[string]string `json:"headers,omitempty"`
+	Modes        []string          `json:"modes,omitempty"` // orden de respaldo
+	FixedURL     bool              `json:"fixedURL,omitempty"`
+}
+
+// File es el contenido de state.json.
+type File struct {
+	Version int    `json:"version"`
+	Sites   []Site `json:"sites"`
+
+	path string
+}
 
 // Dir devuelve el directorio de estado de selfhost: ~/.selfhost en Unix y el
 // directorio de configuración del usuario en Windows (PLAN.md, sección 2).
@@ -45,4 +80,107 @@ func ReleasesDir(site string) (string, error) {
 		return "", err
 	}
 	return filepath.Join(d, "releases", filepath.Base(site)), nil
+}
+
+// Path devuelve la ruta de state.json.
+func Path() (string, error) {
+	d, err := Dir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(d, "state.json"), nil
+}
+
+// Load lee state.json; si no existe devuelve un File vacío.
+func Load() (*File, error) {
+	p, err := Path()
+	if err != nil {
+		return nil, err
+	}
+	f := &File{Version: 1, path: p}
+	data, err := os.ReadFile(p)
+	if errors.Is(err, os.ErrNotExist) {
+		return f, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if err := json.Unmarshal(data, f); err != nil {
+		return nil, fmt.Errorf("state.json inválido: %w", err)
+	}
+	if f.Version == 0 {
+		f.Version = 1
+	}
+	return f, nil
+}
+
+// Save escribe state.json de forma atómica con permisos 0600.
+func (f *File) Save() error {
+	if f.path == "" {
+		p, err := Path()
+		if err != nil {
+			return err
+		}
+		f.path = p
+	}
+	if err := Ensure(filepath.Dir(f.path)); err != nil {
+		return err
+	}
+	data, err := json.MarshalIndent(f, "", "  ")
+	if err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(f.path), "state-*.tmp")
+	if err != nil {
+		return err
+	}
+	tmpName := tmp.Name()
+	defer os.Remove(tmpName)
+	if err := tmp.Chmod(0o600); err != nil && runtime.GOOS != "windows" {
+		tmp.Close()
+		return err
+	}
+	if _, err := tmp.Write(data); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	if runtime.GOOS == "windows" {
+		os.Remove(f.path)
+	}
+	return os.Rename(tmpName, f.path)
+}
+
+// Get devuelve un sitio por nombre.
+func (f *File) Get(name string) (Site, bool) {
+	for _, s := range f.Sites {
+		if s.Name == name {
+			return s, true
+		}
+	}
+	return Site{}, false
+}
+
+// Upsert reemplaza el sitio por nombre o lo agrega.
+func (f *File) Upsert(s Site) {
+	for i, old := range f.Sites {
+		if old.Name == s.Name {
+			f.Sites[i] = s
+			return
+		}
+	}
+	f.Sites = append(f.Sites, s)
+}
+
+// Remove elimina un sitio por nombre.
+func (f *File) Remove(name string) {
+	out := f.Sites[:0]
+	for _, s := range f.Sites {
+		if s.Name != name {
+			out = append(out, s)
+		}
+	}
+	f.Sites = out
 }

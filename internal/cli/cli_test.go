@@ -2,10 +2,15 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
+
+	"selfhost/internal/daemon"
+	"selfhost/internal/tunnel"
 )
 
 // newProject crea <dir>/proyecto/site con un index.html.
@@ -86,5 +91,92 @@ func TestUnknownCommand(t *testing.T) {
 	code, _, _ := runCLI(t, t.TempDir(), "noexiste")
 	if code != ExitError {
 		t.Fatalf("code = %d, esperaba %d", code, ExitError)
+	}
+}
+
+// cliFakeTunnel es el túnel simulado para los tests de integración de la CLI.
+type cliFakeTunnel struct {
+	mode string
+}
+
+func (f *cliFakeTunnel) Mode() string { return f.mode }
+func (f *cliFakeTunnel) Run(ctx context.Context, port int, events chan<- tunnel.Event) error {
+	select {
+	case events <- tunnel.Event{Type: tunnel.EventURLReady, URL: "http://public.test", PID: 4242}:
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+	<-ctx.Done()
+	return ctx.Err()
+}
+
+// startCLITestDaemon levanta un demonio en proceso con túnel falso y deja
+// daemon.json listo para que la CLI lo encuentre.
+func startCLITestDaemon(t *testing.T) string {
+	t.Helper()
+	stateDir := t.TempDir()
+	t.Setenv("SELFHOST_DIR", stateDir)
+	d, err := daemon.New(daemon.Options{
+		TunnelFactory: func(mode string) (tunnel.Tunnel, error) { return &cliFakeTunnel{mode: mode}, nil },
+		ProbePublic:   func(ctx context.Context, url string) bool { return url == "http://public.test" },
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { _ = d.Run(ctx); close(done) }()
+	t.Cleanup(func() {
+		cancel()
+		<-done
+	})
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		if info, err := loadDaemonInfo(); err == nil && info.alive() {
+			return stateDir
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("el demonio no arrancó")
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+}
+
+// TestPublishStatusLogsStopViaCLI: flujo completo a través de la CLI.
+func TestPublishStatusLogsStopViaCLI(t *testing.T) {
+	stateDir := startCLITestDaemon(t)
+	proj := newProject(t)
+
+	code, out, _ := runCLI(t, stateDir, "publish", proj)
+	if code != ExitNeedConfirm {
+		t.Fatalf("publish sin --yes = %d, esperaba %d", code, ExitNeedConfirm)
+	}
+
+	code, out, errOut := runCLI(t, stateDir, "publish", proj, "--yes", "--json")
+	if code != ExitOK {
+		t.Fatalf("publish --yes = %d (stderr: %s)", code, errOut)
+	}
+	if !strings.Contains(out, "http://public.test") {
+		t.Errorf("publish no muestra la URL pública: %q", out)
+	}
+
+	code, out, _ = runCLI(t, stateDir, "status")
+	if code != ExitOK || !strings.Contains(out, "proyecto") || !strings.Contains(out, "online") {
+		t.Errorf("status = %d: %q", code, out)
+	}
+
+	code, out, _ = runCLI(t, stateDir, "logs", "proyecto")
+	if code != ExitOK || !strings.Contains(out, "publicado") {
+		t.Errorf("logs = %d: %q", code, out)
+	}
+
+	code, out, _ = runCLI(t, stateDir, "stop", "proyecto")
+	if code != ExitOK || !strings.Contains(out, "Detenido") {
+		t.Errorf("stop = %d: %q", code, out)
+	}
+
+	code, out, _ = runCLI(t, stateDir, "status")
+	if code != ExitOK || !strings.Contains(out, "stopped") {
+		t.Errorf("status tras stop = %d: %q", code, out)
 	}
 }
