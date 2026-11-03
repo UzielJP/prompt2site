@@ -97,4 +97,3 @@ func TestInstallSkillWithProject(t *testing.T) {
 		t.Fatalf("stdout inesperado: %s", stdout.String())
 	}
 }
-

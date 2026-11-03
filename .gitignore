@@ -7,6 +7,10 @@
 *.test
 *.out
 
+# Logs y zips de CI
+/logs/
+*.zip
+
 # Sistema operativo
 .DS_Store
 Thumbs.db

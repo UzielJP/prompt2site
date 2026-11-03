@@ -1,0 +1,4 @@
+# Ensure Go files always have LF line endings across all platforms (required for gofmt)
+*.go text eol=lf
+*.sh text eol=lf
+*.ps1 text eol=crlf
