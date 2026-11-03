@@ -116,3 +116,4 @@ This software is provided under the **GNU Affero General Public License v3.0 (AG
 
 AGPL-3.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 Documentación en español disponible en [README.md](README.md).
+

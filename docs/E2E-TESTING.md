@@ -160,3 +160,4 @@ Para detener y despublicar todos los sitios creados durante la prueba:
 selfhost stop --all
 ```
 Verificá con `selfhost status` que no queda ningún sitio activo ni procesos huérfanos.
+

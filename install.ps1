@@ -58,3 +58,4 @@ Write-Host "==> Ejecutando chequeo inicial de doctor..." -ForegroundColor Cyan
 & $TargetExe doctor
 
 Write-Host "`n==> ¡Instalación completa! Podés ejecutar 'selfhost --help' en tu terminal." -ForegroundColor Green
+

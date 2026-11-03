@@ -7,3 +7,4 @@ import _ "embed"
 //
 //go:embed selfhost-publish/SKILL.md
 var PublishSkill []byte
+
