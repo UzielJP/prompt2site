@@ -21,11 +21,15 @@ func TestQuickURLRegex(t *testing.T) {
 	}
 }
 
-// TestFakeCloudflared es el cloudflared simulado: imprime una URL y queda
-// vivo hasta que lo maten. Se ejecuta como proceso hijo de los tests.
+// TestFakeCloudflared es el cloudflared/ssh simulado: imprime una URL y
+// queda vivo hasta que lo maten. Se ejecuta como proceso hijo de los tests.
 func TestFakeCloudflared(t *testing.T) {
 	if os.Getenv("SELFHOST_FAKE_CLOUDFLARED") != "1" {
 		t.Skip("helper de tests")
+	}
+	// Canal lateral para que los tests inspeccionen los argumentos del hijo.
+	if f := os.Getenv("SELFHOST_FAKE_ARGS_FILE"); f != "" {
+		os.WriteFile(f, []byte(strings.Join(os.Args, "\n")), 0o644)
 	}
 	protocol := ""
 	for i, a := range os.Args {
@@ -40,6 +44,15 @@ func TestFakeCloudflared(t *testing.T) {
 		}
 	case "exit-always":
 		os.Exit(1)
+	case "named":
+		select {} // el named no imprime URL (es fija)
+	case "ssh":
+		fmt.Println(os.Getenv("SELFHOST_FAKE_URL"))
+		if u2 := os.Getenv("SELFHOST_FAKE_URL2"); u2 != "" {
+			time.Sleep(300 * time.Millisecond)
+			fmt.Println(u2)
+		}
+		select {}
 	}
 	fmt.Printf("Your quick Tunnel has been created! Visit it at: %s\n", os.Getenv("SELFHOST_FAKE_URL"))
 	select {}

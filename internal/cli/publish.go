@@ -55,6 +55,22 @@ func (c *ctx) cmdPublish(args []string) int {
 		fmt.Fprintf(c.errOut, "selfhost publish: modo inválido %q (quick, named o ssh)\n", opts.mode)
 		return ExitError
 	}
+	if opts.mode == "named" {
+		// El mapeo hostname -> servicio se configura en el panel con un
+		// puerto fijo (PLAN.md, sección 3).
+		if opts.port == 0 {
+			fmt.Fprintln(c.errOut, "selfhost publish: el modo named requiere un puerto fijo (--port)")
+			return ExitError
+		}
+		if opts.publicURL == "" {
+			fmt.Fprintln(c.errOut, "selfhost publish: el modo named requiere --public-url (ver docs/NAMED-TUNNEL.md)")
+			return ExitError
+		}
+		if opts.tunnelToken == "" {
+			fmt.Fprintln(c.errOut, "selfhost publish: el modo named requiere --tunnel-token (ver docs/NAMED-TUNNEL.md)")
+			return ExitError
+		}
+	}
 	modes := opts.fallbackModes()
 	for _, m := range modes {
 		switch m {

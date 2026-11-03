@@ -94,3 +94,23 @@ menores, decidir y registrar acá.
   `<estado>/logs/`; nunca incluyen tokens.
 - **`stop`**: marca el sitio `stopped` (no vuelve en la reconciliación);
   el cierre del demonio no cambia estados.
+
+## H4
+
+- **`named` con `--token-file`**: para no exponer el token del túnel en la
+  línea de comandos ni en la tabla de procesos del sistema (`ps` / Process
+  Explorer), `named.go` escribe el token en un archivo temporal con permisos
+  `0600` que se pasa mediante `--token-file` a `cloudflared tunnel run` y se
+  elimina inmediatamente al terminar.
+- **Puerto fijo obligatorio en `named`**: el panel de Cloudflare Zero Trust
+  requiere mapear `hostname -> http://127.0.0.1:PUERTO`, por lo que `publish`
+  en modo `named` exige `--port` explícito y `--public-url`.
+- **`ssh` (localhost.run) como respaldo**: utiliza el binario nativo `ssh` con
+  flags `-o StrictHostKeyChecking=accept-new` y `-o ServerAliveInterval=30`.
+  Se parsea la URL `https://*.lhr.life` desde stdout. Si el servicio rota el
+  dominio tras unas horas, se emite un nuevo `EventURLReady` que el supervisor
+  trata como reconexión y actualiza `state.json`.
+- **Orden de respaldo configurable**: cada sitio almacena su lista de modos
+  (`FallbackModes`, por defecto `quick,ssh` o `named,ssh`), y el supervisor
+  avanza de modo tras N=3 fallos consecutivos en el túnel.
+- **Guía paso a paso**: se documentó todo el flujo en `docs/NAMED-TUNNEL.md`.

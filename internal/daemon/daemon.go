@@ -273,7 +273,7 @@ func (d *Daemon) startSite(cfg state.Site) error {
 
 func (d *Daemon) makeStartTunnel(st *site) func(ctx context.Context, mode string) (<-chan tunnel.Event, error) {
 	return func(ctx context.Context, mode string) (<-chan tunnel.Event, error) {
-		t, err := d.tunnelFor(mode)
+		t, err := d.tunnelFor(st, mode)
 		if err != nil {
 			return nil, err
 		}
@@ -298,7 +298,9 @@ func (d *Daemon) makeStartTunnel(st *site) func(ctx context.Context, mode string
 	}
 }
 
-func (d *Daemon) tunnelFor(mode string) (tunnel.Tunnel, error) {
+// tunnelFor construye el túnel del modo pedido (named lee token y URL del
+// estado del sitio; el token nunca se loguea).
+func (d *Daemon) tunnelFor(st *site, mode string) (tunnel.Tunnel, error) {
 	if d.opts.TunnelFactory != nil {
 		return d.opts.TunnelFactory(mode)
 	}
@@ -306,7 +308,13 @@ func (d *Daemon) tunnelFor(mode string) (tunnel.Tunnel, error) {
 	case "quick":
 		return &tunnel.Quick{}, nil
 	case "named":
-		return &tunnel.Named{Binary: "", Token: ""}, nil // H4 completa la config
+		if st.cfg.TunnelToken == "" {
+			return nil, fmt.Errorf("named: falta el token (publicá con --tunnel-token)")
+		}
+		if st.cfg.PublicURL == "" {
+			return nil, fmt.Errorf("named: falta la URL pública (--public-url)")
+		}
+		return &tunnel.Named{Token: st.cfg.TunnelToken, PublicURL: st.cfg.PublicURL}, nil
 	case "ssh":
 		return &tunnel.SSH{}, nil
 	}
