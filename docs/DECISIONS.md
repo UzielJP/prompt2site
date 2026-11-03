@@ -114,3 +114,27 @@ menores, decidir y registrar acá.
   (`FallbackModes`, por defecto `quick,ssh` o `named,ssh`), y el supervisor
   avanza de modo tras N=3 fallos consecutivos en el túnel.
 - **Guía paso a paso**: se documentó todo el flujo en `docs/NAMED-TUNNEL.md`.
+
+## H5
+
+- **Skill embebida en el binario**: `skills/selfhost-publish/SKILL.md` se
+  empaqueta directamente en el ejecutable usando `//go:embed` en el paquete
+  `skills`. De esta forma, el comando `selfhost install-skill` es completamente
+  autónomo y puede instalar la skill en cualquier equipo a partir únicamente
+  del binario compilado.
+- **Detección inteligente de agentes**: `install-skill` inspecciona el home del
+  usuario buscando carpetas de configuración activas de Claude Code (`.claude`),
+  Codex CLI (`.codex`), Gemini CLI (`.gemini`), Cursor (`.cursor`) o agentes
+  estándar (`.agents`). Si no detecta ninguna en particular, instala por defecto
+  en `.claude` y `.agents`.
+- **Modo `--project`**: cuando se invoca sobre un proyecto, genera un `AGENTS.md`
+  en la raíz con instrucciones claras y copia la skill en las rutas locales
+  del proyecto (`.agents/skills/` y `.claude/skills/`).
+- **Empaquetado multiplataforma**: `.goreleaser.yaml` genera binarios para
+  Linux, macOS y Windows en arquitecturas amd64 y arm64, con checksums SHA256.
+- **Instaladores `install.sh` e `install.ps1`**: soportan instalación en un solo
+  paso desde la terminal o compilación directa si se ejecutan desde el código
+  fuente.
+- **Documentación bilingüe y guía E2E**: se documentó la instalación en 3 pasos,
+  las políticas de uso y descargos en `README.md` (es) y `README.en.md` (en),
+  y la guía de prueba con agentes reales en `docs/E2E-TESTING.md`.

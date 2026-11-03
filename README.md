@@ -1,29 +1,118 @@
 # selfhost
 
-Publica una carpeta de tu PC como sitio web con un solo binario: `selfhost`
-arma la release, la sirve en local, la expone con un túnel y un demonio la
-mantiene viva (reinicia servidor y túnel, y vuelve a levantarla tras reiniciar).
+> Publicá cualquier carpeta de tu PC como sitio web con un solo comando o directamente a través de tus agentes de IA.
 
-**Estado:** en construcción. Progreso en [docs/PROGRESS.md](docs/PROGRESS.md);
-el plan completo está en [PLAN.md](PLAN.md).
+`selfhost` es una herramienta ligera (binario único en Go, sin dependencias externas) que:
+1. Crea una **copia congelada y segura** (release) del directorio `site/` de tu proyecto.
+2. Escanea automáticamente en busca de secretos, claves privadas o variables de entorno para evitar filtraciones accidentales.
+3. Sirve el contenido únicamente en `127.0.0.1` con cabeceras de seguridad estrictas, soporte SPA, clean URLs y WebAssembly (`application/wasm`).
+4. Lo expone a internet mediante túneles seguros (`quick`, `named` con dominio propio en Cloudflare, o `ssh` como respaldo).
+5. Un demonio en segundo plano supervisa la conexión, reinicia el servidor o el túnel si fallan, rota URLs ante caídas y levanta los sitios tras reiniciar la PC.
 
-## Qué es y qué no es
+---
 
-- **Es:** un binario + una skill para agentes de IA. El agente arma el sitio
-  en `<carpeta>/site/` y ejecuta `selfhost publish`.
-- **No es:** hosting, relay ni cliente de escritorio. El sitio se sirve
-  **desde tu PC**; `selfhost` solo mantiene el proceso y el túnel.
-- El modo `quick` usa Quick Tunnels de Cloudflare, pensados **solo para
-  pruebas** (URL temporal). Para una URL estable usá el modo `named`.
+## ⚡ Instalación en 3 pasos
 
-## Compilar y probar
+### 1. Descargá e instalá `selfhost`
 
-```sh
-go build ./...
-go vet ./...
-go test ./...
+**En Linux / macOS:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/selfhost-dev/selfhost/main/install.sh | sh
 ```
 
-## Licencia
+**En Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/selfhost-dev/selfhost/main/install.ps1 | iex
+```
 
-AGPL-3.0. Ver [LICENSE](LICENSE) y [NOTICE](NOTICE).
+*(O compilalo desde el código fuente con `go install ./cmd/selfhost`)*
+
+### 2. Registrá la skill para tus agentes de IA
+
+```bash
+selfhost install-skill
+```
+*Detecta automáticamente agentes como Claude Code, Codex CLI, Cursor o Gemini CLI y les enseña a usar `selfhost`.*
+
+### 3. Verificá y corregí requisitos con `doctor`
+
+```bash
+selfhost doctor --fix
+```
+*Verifica permisos, puertos, cliente SSH y descarga la versión oficial de `cloudflared` si no está presente en tu PATH.*
+
+---
+
+## 🚀 Uso rápido
+
+### Con un agente de IA
+Simplemente pedile a tu agente:
+> *"Armá una página para presentar los documentos de esta carpeta y publicala con selfhost."*
+
+El agente creará el contenido en `<carpeta>/site/`, te mostrará el resumen de archivos a exponer, esperará tu confirmación y te devolverá la URL pública.
+
+### Desde la terminal
+
+1. Colocá tu sitio estático en `./mi-sitio/site/index.html`.
+2. Hacé una previsualización de lo que se publicará (código 2):
+   ```bash
+   selfhost publish ./mi-sitio --name demo
+   ```
+3. Publicalo con confirmación explícita (`--yes`):
+   ```bash
+   selfhost publish ./mi-sitio --name demo --yes
+   ```
+4. Consultá el estado de tus sitios:
+   ```bash
+   selfhost status
+   ```
+
+---
+
+## 🌐 Modos de túnel
+
+- **`quick` (por defecto):** Utiliza los Quick Tunnels gratuitos de Cloudflare (`*.trycloudflare.com`). **La URL es temporal y está pensada únicamente para pruebas, demostraciones y desarrollo.** No requiere registro ni cuenta.
+- **`named` (producción / permanente):** Para una URL permanente con tu propio dominio en Cloudflare. Requiere cuenta gratuita de Cloudflare Zero Trust. Seguí la guía paso a paso en [docs/NAMED-TUNNEL.md](docs/NAMED-TUNNEL.md).
+- **`ssh` (respaldo):** Conexión vía `localhost.run` mediante el cliente SSH nativo del sistema operativo. Se activa de forma automática si `cloudflared` falla repetidamente.
+
+---
+
+## 🔒 Privacidad y arquitectura: Qué es y qué NO es
+
+- **Tu PC es el servidor:** `selfhost` corre en tu computadora local. El contenido estático se sirve directamente desde tu máquina hacia el túnel.
+- **Sin servidores intermedios:** El proyecto `selfhost` **no opera ningún servicio de hosting, servidor relay, base de datos en la nube ni recopila telemetría de ningún tipo.**
+- **Sin telemetría:** Cero llamadas analíticas, cero rastreo, cero tokens de suscripciones de IA.
+- **Aislamiento seguro:** El servidor local escucha **exclusivamente en `127.0.0.1`** (nunca en `0.0.0.0`).
+- **Defensa contra filtraciones:** La release congelada excluye automáticamente `node_modules`, `.git`, `.env*`, `.selfhost*`, archivos ocultos y symlinks.
+
+---
+
+## ⚠️ Aviso de uso aceptable y descargo de responsabilidad
+
+### Aviso de uso aceptable
+`selfhost` fue diseñado para compartir prototipos, sitios estáticos personales, dashboards locales y proyectos generados con IA. No utilices esta herramienta para servir contenido malicioso, phishing, distribución de malware, spam ni ningún material que infrinja los términos de servicio de los proveedores de túneles (Cloudflare y localhost.run) ni las leyes aplicables de tu jurisdicción.
+
+### Descargo de garantía (Disclaimer)
+Este software se distribuye bajo la licencia **GNU Affero General Public License v3.0 (AGPL-3.0)** "tal cual", sin garantías de ningún tipo, expresas o implícitas. Los autores no se hacen responsables de ninguna interrupción del servicio, pérdida de datos, exposición accidental por mala configuración del usuario ni del uso indebido que terceros hagan de esta herramienta.
+
+---
+
+## 📖 Comandos disponibles
+
+| Comando | Descripción |
+|---|---|
+| `selfhost publish <carpeta>` | Crea release, escanea secretos y expone el sitio (requiere `--yes`). |
+| `selfhost status [--json]` | Muestra el estado, URLs activas y salud de todos los sitios. |
+| `selfhost logs <sitio>` | Muestra los últimos eventos de conexión, salud y supervisor. |
+| `selfhost stop <sitio> \| --all` | Detiene y despublica un sitio o todos los sitios. |
+| `selfhost autostart on\|off` | Configura el demonio para iniciar automáticamente con tu sesión de usuario. |
+| `selfhost doctor [--fix]` | Diagnostica dependencias del sistema y repara lo necesario. |
+| `selfhost install-skill [--project <dir>]` | Instala la skill en agentes de IA y crea `AGENTS.md` opcional. |
+| `selfhost daemon` | Proceso en segundo plano para supervisión y ciclo de vida. |
+
+---
+
+## 📄 Licencia
+
+AGPL-3.0. Consultá [LICENSE](LICENSE) y [NOTICE](NOTICE).
+English documentation available at [README.en.md](README.en.md).
