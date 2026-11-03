@@ -9,6 +9,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"strings"
 )
 
 // Códigos de salida compartidos por todos los subcomandos.
@@ -75,6 +76,44 @@ func (c *ctx) newFlagSet(name string) *flag.FlagSet {
 	fs.SetOutput(c.errOut)
 	fs.BoolVar(&c.json, "json", false, "salida JSON estable")
 	return fs
+}
+
+// reorderArgs permite flags antes o después de los argumentos posicionales
+// (el contrato de PLAN.md muestra los flags después de la carpeta; el
+// paquete flag de Go detiene el parseo en el primer argumento posicional).
+func reorderArgs(fs *flag.FlagSet, args []string) []string {
+	var flags, pos []string
+	for i := 0; i < len(args); i++ {
+		a := args[i]
+		if a == "--" {
+			pos = append(pos, args[i+1:]...)
+			break
+		}
+		if !strings.HasPrefix(a, "-") || a == "-" {
+			pos = append(pos, a)
+			continue
+		}
+		name := strings.TrimLeft(a, "-")
+		if eq := strings.IndexByte(name, '='); eq >= 0 {
+			flags = append(flags, a)
+			continue
+		}
+		if f := fs.Lookup(name); f != nil {
+			flags = append(flags, a)
+			if _, isBool := f.Value.(interface{ IsBoolFlag() bool }); isBool {
+				continue
+			}
+			// El valor del flag viene en el siguiente argumento.
+			if i+1 < len(args) {
+				flags = append(flags, args[i+1])
+				i++
+			}
+			continue
+		}
+		// Flag desconocido: que Parse dé el error estándar.
+		flags = append(flags, a)
+	}
+	return append(flags, pos...)
 }
 
 // pending es el comportamiento de los stubs (H0).
