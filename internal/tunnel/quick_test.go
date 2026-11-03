@@ -1,0 +1,147 @@
+package tunnel
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"regexp"
+	"strings"
+	"testing"
+	"time"
+)
+
+// TestQuickURLRegex verifica el patrón contra la salida real de cloudflared.
+func TestQuickURLRegex(t *testing.T) {
+	line := "Your quick Tunnel has been created! Visit it at (it may take some time to be reachable): https://fancy-words-123.trycloudflare.com"
+	got := quickURLRe.FindString(line)
+	if got != "https://fancy-words-123.trycloudflare.com" {
+		t.Fatalf("FindString = %q", got)
+	}
+}
+
+// TestFakeCloudflared es el cloudflared simulado: imprime una URL y queda
+// vivo hasta que lo maten. Se ejecuta como proceso hijo de los tests.
+func TestFakeCloudflared(t *testing.T) {
+	if os.Getenv("SELFHOST_FAKE_CLOUDFLARED") != "1" {
+		t.Skip("helper de tests")
+	}
+	protocol := ""
+	for i, a := range os.Args {
+		if a == "--protocol" && i+1 < len(os.Args) {
+			protocol = os.Args[i+1]
+		}
+	}
+	switch os.Getenv("SELFHOST_FAKE_MODE") {
+	case "exit-on-quic":
+		if protocol == "quic" {
+			os.Exit(1)
+		}
+	case "exit-always":
+		os.Exit(1)
+	}
+	fmt.Printf("Your quick Tunnel has been created! Visit it at: %s\n", os.Getenv("SELFHOST_FAKE_URL"))
+	select {}
+}
+
+// newFakeQuick arma un Quick que usa el proceso helper con el modo dado y
+// una URL que apunta a un servidor local (para el chequeo de readiness).
+func newFakeQuick(t *testing.T, mode string) (*Quick, *httptest.Server, chan Event) {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte("ok"))
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("SELFHOST_FAKE_CLOUDFLARED", "1")
+	t.Setenv("SELFHOST_FAKE_MODE", mode)
+	t.Setenv("SELFHOST_FAKE_URL", srv.URL)
+	return &Quick{
+		Binary:     os.Args[0],
+		PrefixArgs: []string{"-test.run=TestFakeCloudflared"},
+		Client:     srv.Client(),
+		URLPattern: regexp.MustCompile(`http://127\.0\.0\.1:\d+`),
+	}, srv, make(chan Event, 16)
+}
+
+// recv espera un evento de un tipo dado.
+func recv(t *testing.T, ch chan Event, typ EventType) Event {
+	t.Helper()
+	deadline := time.After(10 * time.Second)
+	for {
+		select {
+		case ev := <-ch:
+			if ev.Type == typ {
+				return ev
+			}
+		case <-deadline:
+			t.Fatalf("timeout esperando evento %v", typ)
+		}
+	}
+}
+
+func TestQuickURLAndReady(t *testing.T) {
+	q, srv, events := newFakeQuick(t, "")
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- q.Run(ctx, 18080, events) }()
+
+	ev := recv(t, events, EventURLReady)
+	if ev.URL != srv.URL {
+		t.Fatalf("URL = %q, esperaba %q", ev.URL, srv.URL)
+	}
+	ev = recv(t, events, EventReady)
+	if ev.URL != srv.URL {
+		t.Fatalf("Ready URL = %q", ev.URL)
+	}
+
+	cancel()
+	select {
+	case err := <-done:
+		if err != nil && err != context.Canceled {
+			t.Fatalf("Run = %v", err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("Run no terminó al cancelar el contexto")
+	}
+}
+
+func TestQuickFallbackToHTTP2(t *testing.T) {
+	// El falso falla en QUIC (red bloqueada) y anda en http2.
+	q, srv, events := newFakeQuick(t, "exit-on-quic")
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- q.Run(ctx, 18081, events) }()
+
+	ev := recv(t, events, EventReady)
+	if ev.URL != srv.URL {
+		t.Fatalf("Ready URL = %q", ev.URL)
+	}
+	cancel()
+	select {
+	case <-done:
+	case <-time.After(10 * time.Second):
+		t.Fatal("Run no terminó al cancelar el contexto")
+	}
+}
+
+func TestQuickExitWithoutURL(t *testing.T) {
+	q, _, _ := newFakeQuick(t, "exit-always")
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	err := q.Run(ctx, 18082, nil)
+	if err == nil || !strings.Contains(err.Error(), "sin URL pública") {
+		t.Fatalf("err = %v, esperaba error de URL", err)
+	}
+}
+
+func TestQuickMissingBinary(t *testing.T) {
+	// Un binario que no existe: error claro.
+	q := &Quick{Binary: "no-existe-xyz"}
+	ctx := context.Background()
+	err := q.Run(ctx, 18083, nil)
+	if err == nil || !strings.Contains(err.Error(), "no se pudo lanzar") {
+		t.Fatalf("err = %v", err)
+	}
+}
