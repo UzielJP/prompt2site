@@ -1,3 +1,0 @@
-# Prompt de arranque (sección 14 de PLAN.md, copiado tal cual)
-
-Leé `PLAN.md` completo. Implementalo en Go, empezando por H0 y avanzando hito por hito hasta H5, sin pedirme confirmación entre hitos. Ante dudas menores decidí y registralo en `docs/DECISIONS.md`. Si algo te bloquea tras dos intentos, anotalo en `docs/BLOCKERS.md` y seguí. Verificá los flags de `cloudflared` y los comandos de autostart con la documentación oficial antes de usarlos. No uses tokens de suscripción, no agregues telemetría y no publiques nada sin mi aprobación. Al final de cada hito corré `go vet`, el formateo y los tests, y actualizá `docs/PROGRESS.md`.

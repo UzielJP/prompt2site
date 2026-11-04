@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"runtime"
 	"strings"
 )
 
@@ -127,6 +128,11 @@ func writeTokenFile(token string) (string, error) {
 		return "", fmt.Errorf("no se pudo crear el archivo de token: %w", err)
 	}
 	name := f.Name()
+	if err := f.Chmod(0o600); err != nil && runtime.GOOS != "windows" {
+		f.Close()
+		os.Remove(name)
+		return "", fmt.Errorf("no se pudo restringir el archivo de token: %w", err)
+	}
 	if _, err := f.WriteString(token); err != nil {
 		f.Close()
 		os.Remove(name)

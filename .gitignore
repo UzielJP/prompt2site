@@ -14,3 +14,7 @@
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
+# Material de trabajo interno (no publicar)
+/prompts/
+/PLAN.md
