@@ -74,6 +74,17 @@ func TestNamedTokenNotInArgs(t *testing.T) {
 	done := make(chan error, 1)
 	go func() { done <- n.Run(ctx, 18081, events) }()
 	recv(t, events, EventURLReady)
+	// Esperamos a que el proceso hijo haya iniciado y escrito argsFile antes de cancelar
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		if _, err := os.Stat(argsFile); err == nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
 	cancel()
 	select {
 	case <-done:

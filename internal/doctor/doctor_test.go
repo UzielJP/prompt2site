@@ -42,7 +42,8 @@ func TestFixDownloads(t *testing.T) {
 	if err != nil {
 		t.Skipf("plataforma sin asset: %v", err)
 	}
-	content := []byte("cloudflared falso")
+	rawContent := []byte("cloudflared falso")
+	content := tunnel.PackageFakeAsset(asset, rawContent)
 	sum := sha256.Sum256(content)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {

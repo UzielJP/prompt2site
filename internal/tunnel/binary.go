@@ -2,6 +2,7 @@ package tunnel
 
 import (
 	"archive/tar"
+	"bytes"
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
@@ -227,4 +228,25 @@ func extractCloudflaredTgz(tgz, dest string) error {
 		_, err = io.Copy(out, tr)
 		return err
 	}
+}
+
+// PackageFakeAsset empaqueta un binario en un archivo .tgz si el nombre del asset
+// termina en .tgz (como en macOS), o devuelve el payload tal cual en otros casos.
+func PackageFakeAsset(name string, payload []byte) []byte {
+	if !strings.HasSuffix(name, ".tgz") {
+		return payload
+	}
+	var buf bytes.Buffer
+	gw := gzip.NewWriter(&buf)
+	tw := tar.NewWriter(gw)
+	hdr := &tar.Header{
+		Name: "cloudflared",
+		Mode: 0755,
+		Size: int64(len(payload)),
+	}
+	_ = tw.WriteHeader(hdr)
+	_, _ = tw.Write(payload)
+	_ = tw.Close()
+	_ = gw.Close()
+	return buf.Bytes()
 }

@@ -11,6 +11,7 @@ import (
 // rechazan módulos WASM sin application/wasm.
 var extraMIME = map[string]string{
 	".wasm":        "application/wasm",
+	".js":          "text/javascript; charset=utf-8",
 	".mjs":         "text/javascript; charset=utf-8",
 	".map":         "application/json",
 	".avif":        "image/avif",

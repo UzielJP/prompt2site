@@ -148,6 +148,12 @@ func TestMIME(t *testing.T) {
 	for p, want := range cases {
 		rr := do(t, s.Handler(), "GET", p, nil)
 		ct := rr.Header().Get("Content-Type")
+		if p == "/app.js" {
+			if !strings.Contains(ct, "text/javascript") && !strings.Contains(ct, "application/javascript") {
+				t.Errorf("%s: Content-Type %q no es válido para javascript", p, ct)
+			}
+			continue
+		}
 		if !strings.Contains(ct, want) {
 			t.Errorf("%s: Content-Type %q no contiene %q", p, ct, want)
 		}

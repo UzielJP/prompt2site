@@ -58,7 +58,12 @@ func skipIfCloudflaredInPATH(t *testing.T) {
 func TestDownloadVerified(t *testing.T) {
 	skipIfCloudflaredInPATH(t)
 	t.Setenv("SELFHOST_DIR", t.TempDir())
-	content := []byte("soy un cloudflared falso")
+	asset, err := AssetName()
+	if err != nil {
+		t.Skipf("plataforma sin asset: %v", err)
+	}
+	rawContent := []byte("soy un cloudflared falso")
+	content := PackageFakeAsset(asset, rawContent)
 	sum := sha256.Sum256(content)
 	srv, hits := fakeReleaseServer(t, content, hex.EncodeToString(sum[:]))
 	overrideReleasesAPI(t, srv.URL+"/releases/latest")
@@ -68,7 +73,7 @@ func TestDownloadVerified(t *testing.T) {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(path)
-	if err != nil || string(data) != string(content) {
+	if err != nil || string(data) != string(rawContent) {
 		t.Fatalf("contenido = %q (err %v)", data, err)
 	}
 	if *hits < 2 {

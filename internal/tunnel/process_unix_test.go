@@ -20,8 +20,17 @@ func TestKillTreeUnix(t *testing.T) {
 	if err := cmd.Wait(); err == nil {
 		t.Fatal("el proceso debería haber muerto")
 	}
-	// El grupo completo ya no existe.
-	if err := syscall.Kill(-cmd.Process.Pid, 0); err == nil {
+	// El grupo completo debe dejar de existir (puede tardar unos milisegundos en el kernel).
+	dead := false
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		if err := syscall.Kill(-cmd.Process.Pid, 0); err != nil {
+			dead = true
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if !dead {
 		t.Fatal("el grupo de procesos sigue vivo")
 	}
 }
