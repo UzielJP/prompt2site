@@ -1,12 +1,21 @@
 prompt2site
-Copyright (C) 2026 Uziel Juarez Piñeiro and prompt2site contributors
+Copyright 2026 Uziel Juarez Piñeiro (https://github.com/UzielJP)
 
-This product is licensed under the Apache License, Version 2.0 (see the
-LICENSE file in this distribution).
+Original project and source code:
+https://github.com/UzielJP/prompt2site
 
-This product includes software developed as part of the Go programming
-language (https://go.dev/), which is governed by the following BSD-style
-license:
+This product includes software originally developed by Uziel Juarez Piñeiro
+and the prompt2site contributors, licensed under the Apache License,
+Version 2.0 (see the LICENSE file in this distribution).
+
+Pursuant to Section 4(d) of the Apache License, Version 2.0, any derivative
+works or redistributions of this software (in source or binary form) must
+retain and display this attribution notice.
+
+---------------------------------------------------------------------------
+
+This product is built with the Go programming language standard library
+(https://go.dev/), governed by the following BSD-style license:
 
 Copyright (c) 2009 The Go Authors. All rights reserved.
 
