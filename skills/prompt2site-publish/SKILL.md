@@ -92,7 +92,8 @@ Una vez que el usuario dé su aprobación:
 prompt2site publish <carpeta> --name <nombre-del-sitio> --yes --json
 ```
 
-- `prompt2site` iniciará el servidor local en `127.0.0.1` y activará el túnel.
+- `prompt2site` iniciará y desacoplará automáticamente el demonio en segundo plano, levantará el servidor local en `127.0.0.1`, activará el túnel, esperará la URL pública y finalizará el comando.
+- **IMPORTANTE:** **NO ejecutes `prompt2site daemon` manualmente** ni ejecutes `prompt2site stop` después de publicar (salvo que el usuario pida explícitamente detener el sitio).
 - Obtené la `publicUrl` de la respuesta JSON.
 - Verificá de inmediato la disponibilidad con una solicitud HEAD:
   ```bash

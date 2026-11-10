@@ -9,7 +9,9 @@ import (
 	"strings"
 	"time"
 
+	"prompt2site/internal/autostart"
 	"prompt2site/internal/release"
+	"prompt2site/internal/scaffold"
 	"prompt2site/internal/server"
 	"prompt2site/internal/state"
 )
@@ -89,8 +91,12 @@ func (c *ctx) cmdPublish(args []string) int {
 	}
 	siteDir := filepath.Join(abs, "site")
 	if fi, err := os.Stat(siteDir); err != nil || !fi.IsDir() {
-		fmt.Fprintf(c.errOut, "prompt2site publish: no existe %s (el agente debe generar el sitio en <carpeta>/site/)\n", siteDir)
-		return ExitError
+		// Si el usuario o agente olvidó correr `scaffold` antes de `publish`,
+		// generamos `site/` automáticamente con el template sugerido.
+		if _, scErr := scaffold.Run(scaffold.Options{SourceDir: abs}); scErr != nil {
+			fmt.Fprintf(c.errOut, "prompt2site publish: no existe %s y falló el scaffold automático (%v)\n", siteDir, scErr)
+			return ExitError
+		}
 	}
 	if _, err := loadSiteConfig(siteDir); err != nil {
 		fmt.Fprintf(c.errOut, "prompt2site publish: %v\n", err)
@@ -153,6 +159,12 @@ func (c *ctx) cmdPublish(args []string) int {
 	if _, err := client.do(http.MethodPost, "/publish", req, &resp); err != nil {
 		fmt.Fprintf(c.errOut, "prompt2site publish: %v\n", err)
 		return ExitError
+	}
+
+	if os.Getenv("PROMPT2SITE_DIR") == "" {
+		if exe, err := resolveDaemonBinary(); err == nil {
+			_ = autostart.New().Install(exe)
+		}
 	}
 
 	publicURL := c.waitPublicURL(client, name)

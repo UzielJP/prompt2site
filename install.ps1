@@ -19,9 +19,18 @@ $TargetExe = Join-Path $InstallDir "prompt2site.exe"
 
 Write-Host "==> Instalando prompt2site para Windows ($Arch)..." -ForegroundColor Cyan
 
-if ((Test-Path "cmd\prompt2site\main.go") -and (Get-Command go -ErrorAction SilentlyContinue)) {
+$GoBin = $null
+if (Get-Command go -ErrorAction SilentlyContinue) {
+    $GoBin = "go"
+} elseif (Test-Path "$env:USERPROFILE\sdk\go\bin\go.exe") {
+    $GoBin = "$env:USERPROFILE\sdk\go\bin\go.exe"
+} elseif (Test-Path "C:\Program Files\Go\bin\go.exe") {
+    $GoBin = "C:\Program Files\Go\bin\go.exe"
+}
+
+if ((Test-Path "cmd\prompt2site\main.go") -and $GoBin) {
     Write-Host "==> Compilando desde el código fuente local..." -ForegroundColor Yellow
-    go build -o $TargetExe ./cmd/prompt2site
+    & $GoBin build -o $TargetExe ./cmd/prompt2site
 } else {
     $TempDir = Join-Path $env:TEMP "prompt2site-install-$(Get-Random)"
     New-Item -ItemType Directory -Force -Path $TempDir | Out-Null
@@ -51,11 +60,13 @@ if ($UserPath -notlike "*$InstallDir*") {
     $env:Path = "$env:Path;$InstallDir"
 }
 
-# Registrar la skill e invocar doctor
+# Registrar la skill, verificar/descargar dependencias y activar autostart
 Write-Host "==> Registrando la skill para agentes detectados..." -ForegroundColor Cyan
 & $TargetExe install-skill
-Write-Host "==> Ejecutando chequeo inicial de doctor..." -ForegroundColor Cyan
-& $TargetExe doctor
+Write-Host "==> Verificando e instalando dependencias con doctor --fix..." -ForegroundColor Cyan
+& $TargetExe doctor --fix
+Write-Host "==> Activando inicio automático del demonio..." -ForegroundColor Cyan
+& $TargetExe autostart on
 
 Write-Host "`n==> ¡Instalación completa! Podés ejecutar 'prompt2site --help' en tu terminal." -ForegroundColor Green
 

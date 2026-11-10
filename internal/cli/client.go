@@ -115,15 +115,13 @@ func (c *ctx) ensureDaemon() (*daemonClient, error) {
 	if info, err := loadDaemonInfo(); err == nil && info.alive() {
 		return newDaemonClient(info), nil
 	}
-	exe, err := os.Executable()
+	exe, err := resolveDaemonBinary()
 	if err != nil {
 		return nil, err
 	}
-	cmd := newDetachedCmd(exe, "daemon")
-	if err := cmd.Start(); err != nil {
+	if err := startDetached(exe, "daemon"); err != nil {
 		return nil, fmt.Errorf("no se pudo lanzar el demonio: %w", err)
 	}
-	cmd.Process.Release()
 	deadline := time.Now().Add(10 * time.Second)
 	for {
 		info, err := loadDaemonInfo()
@@ -135,4 +133,58 @@ func (c *ctx) ensureDaemon() (*daemonClient, error) {
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
+}
+
+// resolveDaemonBinary devuelve el ejecutable con el que se debe lanzar el
+// demonio. Si el usuario o agente invocó `go run ./cmd/prompt2site`, el binario
+// vive en un directorio temporal `go-build*` que Go elimina al salir: en ese
+// caso lo copiamos a <stateDir>/bin/ para que el demonio persista en disco.
+func resolveDaemonBinary() (string, error) {
+	exe, err := os.Executable()
+	if err != nil {
+		return "", err
+	}
+	base := filepath.Base(exe)
+	if strings.HasSuffix(base, ".test") || strings.HasSuffix(base, ".test.exe") {
+		return exe, nil
+	}
+	if strings.Contains(exe, "go-build") {
+		if dir, err := state.Dir(); err == nil {
+			binDir := filepath.Join(dir, "bin")
+			if os.MkdirAll(binDir, 0o755) == nil {
+				dstName := "prompt2site"
+				if strings.HasSuffix(strings.ToLower(base), ".exe") {
+					dstName = "prompt2site.exe"
+				}
+				dst := filepath.Join(binDir, dstName)
+				if copyFileExec(exe, dst) == nil {
+					return dst, nil
+				}
+			}
+		}
+	}
+	return exe, nil
+}
+
+func copyFileExec(src, dst string) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	tmp := dst + ".tmp"
+	out, err := os.OpenFile(tmp, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o755)
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(out, in); err != nil {
+		out.Close()
+		os.Remove(tmp)
+		return err
+	}
+	if err := out.Close(); err != nil {
+		os.Remove(tmp)
+		return err
+	}
+	return os.Rename(tmp, dst)
 }

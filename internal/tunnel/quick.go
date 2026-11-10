@@ -3,7 +3,6 @@ package tunnel
 import (
 	"bufio"
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -60,9 +59,9 @@ func (q *Quick) binary() (string, error) {
 	if q.Binary != "" {
 		return q.Binary, nil
 	}
-	bin, ok := FindBinary()
-	if !ok {
-		return "", errors.New("cloudflared no encontrado (ejecutá `prompt2site doctor --fix` para descargarlo)")
+	bin, err := EnsureBinary()
+	if err != nil {
+		return "", fmt.Errorf("cloudflared no disponible (%v; probá `prompt2site doctor --fix`)", err)
 	}
 	return bin, nil
 }

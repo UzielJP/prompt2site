@@ -2,9 +2,19 @@
 
 package cli
 
-import "os/exec"
+import (
+	"os/exec"
+	"syscall"
+)
 
-// newDetachedCmd lanza el proceso en segundo plano (sin cambios en Unix).
-func newDetachedCmd(exe string, args ...string) *exec.Cmd {
-	return exec.Command(exe, args...)
+// startDetached lanza el proceso en una nueva sesión (setsid) para que
+// sobreviva al cierre de la terminal o subshell del agente en Linux y macOS.
+func startDetached(exe string, args ...string) error {
+	cmd := exec.Command(exe, args...)
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	_ = cmd.Process.Release()
+	return nil
 }

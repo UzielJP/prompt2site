@@ -252,7 +252,9 @@ func (s *Server) handlePublishSite(args PublishSiteParams) (any, error) {
 	}
 	siteDir := filepath.Join(abs, "site")
 	if fi, err := os.Stat(siteDir); err != nil || !fi.IsDir() {
-		return nil, fmt.Errorf("no existe %s (ejecutá scaffold_site primero)", siteDir)
+		if _, scErr := scaffold.Run(scaffold.Options{SourceDir: abs}); scErr != nil {
+			return nil, fmt.Errorf("no existe %s y falló el scaffold automático (%w)", siteDir, scErr)
+		}
 	}
 	cfgPath := filepath.Join(siteDir, ".prompt2site.json")
 	if _, err := os.Stat(cfgPath); err == nil {

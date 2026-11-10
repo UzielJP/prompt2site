@@ -36,10 +36,19 @@ esac
 
 echo "==> Instalando prompt2site ($OS/$ARCH)..."
 
+GO_BIN=""
+if command -v go >/dev/null 2>&1; then
+    GO_BIN="go"
+elif [ -x "/usr/local/go/bin/go" ]; then
+    GO_BIN="/usr/local/go/bin/go"
+elif [ -x "$HOME/sdk/go/bin/go" ]; then
+    GO_BIN="$HOME/sdk/go/bin/go"
+fi
+
 # Si tenemos go localmente y estamos en el árbol fuente, podemos compilar directo
-if [ -f "cmd/prompt2site/main.go" ] && command -v go >/dev/null 2>&1; then
+if [ -f "cmd/prompt2site/main.go" ] && [ -n "$GO_BIN" ]; then
     echo "==> Compilando desde el código fuente local..."
-    go build -o "$INSTALL_DIR/prompt2site" ./cmd/prompt2site
+    "$GO_BIN" build -o "$INSTALL_DIR/prompt2site" ./cmd/prompt2site
 else
     TMP_DIR="$(mktemp -d)"
     trap 'rm -rf "$TMP_DIR"' EXIT
@@ -72,12 +81,14 @@ fi
 
 echo "==> prompt2site instalado exitosamente en $INSTALL_DIR/prompt2site"
 
-# Instalar la skill para agentes detectados
+# Instalar la skill, verificar dependencias y activar autostart
 if [ -x "$INSTALL_DIR/prompt2site" ]; then
     echo "==> Registrando la skill para agentes de IA..."
     "$INSTALL_DIR/prompt2site" install-skill || true
-    echo "==> Verificando dependencias con prompt2site doctor..."
-    "$INSTALL_DIR/prompt2site" doctor || true
+    echo "==> Verificando e instalando dependencias con prompt2site doctor --fix..."
+    "$INSTALL_DIR/prompt2site" doctor --fix || true
+    echo "==> Activando inicio automático del demonio..."
+    "$INSTALL_DIR/prompt2site" autostart on || true
 fi
 
 echo "==> ¡Listo! Ejecutá 'prompt2site --help' para comenzar."

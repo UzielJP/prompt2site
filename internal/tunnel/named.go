@@ -113,9 +113,9 @@ func (n *Named) binary() (string, error) {
 	if n.Binary != "" {
 		return n.Binary, nil
 	}
-	bin, ok := FindBinary()
-	if !ok {
-		return "", errors.New("cloudflared no encontrado (ejecutá `prompt2site doctor --fix` para descargarlo)")
+	bin, err := EnsureBinary()
+	if err != nil {
+		return "", fmt.Errorf("cloudflared no disponible (%v; probá `prompt2site doctor --fix`)", err)
 	}
 	return bin, nil
 }

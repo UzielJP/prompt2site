@@ -63,6 +63,7 @@ Una vez aprobado por el usuario:
 ```bash
 prompt2site publish <carpeta> --name <nombre-del-sitio> --yes --json
 ```
+- **IMPORTANTE:** `prompt2site publish --yes` inicia y desacopla automáticamente el demonio en segundo plano, levanta el túnel, espera la URL pública y termina solo. **NO ejecutes `prompt2site daemon` manualmente** ni ejecutes `prompt2site stop` después de publicar (salvo que el usuario pida explícitamente dar de baja el sitio).
 
 ### Paso 8: Verificar disponibilidad e informar
 - Verificá que la URL pública responda:
