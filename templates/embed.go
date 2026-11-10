@@ -1,5 +1,5 @@
 // Package templates contiene los archivos estáticos de los templates embebidos
-// en el binario de selfhost.
+// en el binario de prompt2site.
 package templates
 
 import "embed"

@@ -1,4 +1,4 @@
-// Package doctor revisa el entorno que selfhost necesita: cloudflared, ssh,
+// Package doctor revisa el entorno que prompt2site necesita: cloudflared, ssh,
 // puertos y permisos del directorio de estado. Fix corrige lo corregible
 // (descarga cloudflared verificado).
 package doctor
@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"selfhost/internal/state"
-	"selfhost/internal/tunnel"
+	"prompt2site/internal/state"
+	"prompt2site/internal/tunnel"
 )
 
 // Check es el resultado de una revisión.
@@ -28,7 +28,7 @@ func Run() []Check {
 	if p, ok := tunnel.FindBinary(); ok {
 		checks = append(checks, Check{Name: "cloudflared", Status: "ok", Detail: p})
 	} else {
-		checks = append(checks, Check{Name: "cloudflared", Status: "error", Detail: "no encontrado; ejecutá `selfhost doctor --fix` para descargarlo"})
+		checks = append(checks, Check{Name: "cloudflared", Status: "error", Detail: "no encontrado; ejecutá `prompt2site doctor --fix` para descargarlo"})
 	}
 
 	if p, err := exec.LookPath("ssh"); err == nil {

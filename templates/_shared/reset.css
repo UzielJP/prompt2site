@@ -1,4 +1,4 @@
-/* Reset mínimo compartido y sistema de temas para templates de selfhost */
+/* Reset mínimo compartido y sistema de temas para templates de prompt2site */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;

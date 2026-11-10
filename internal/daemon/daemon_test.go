@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"selfhost/internal/state"
-	"selfhost/internal/tunnel"
+	"prompt2site/internal/state"
+	"prompt2site/internal/tunnel"
 )
 
 // fakeTunnel emite la URL y queda vivo hasta que se cancele el contexto.
@@ -36,7 +36,7 @@ func (f *fakeTunnel) Run(ctx context.Context, port int, events chan<- tunnel.Eve
 
 func startTestDaemon(t *testing.T, stateDir string) *Daemon {
 	t.Helper()
-	t.Setenv("SELFHOST_DIR", stateDir)
+	t.Setenv("PROMPT2SITE_DIR", stateDir)
 	d, err := New(Options{
 		TunnelFactory: func(mode string) (tunnel.Tunnel, error) { return &fakeTunnel{mode: mode}, nil },
 		ProbePublic:   func(ctx context.Context, url string) bool { return url == "http://public.test" },
@@ -83,7 +83,7 @@ func doAPI(t *testing.T, d *Daemon, method, path string, body, out any) (int, []
 	if err != nil {
 		t.Fatal(err)
 	}
-	req.Header.Set("X-Selfhost-Token", info.Token)
+	req.Header.Set("X-Prompt2site-Token", info.Token)
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
@@ -224,7 +224,7 @@ type releaseFinding struct {
 
 func TestReconcileRelaunches(t *testing.T) {
 	stateDir := t.TempDir()
-	t.Setenv("SELFHOST_DIR", stateDir)
+	t.Setenv("PROMPT2SITE_DIR", stateDir)
 	siteDir := makeSiteDir(t)
 
 	// Preparamos el estado como si un demonio anterior hubiera muerto con el

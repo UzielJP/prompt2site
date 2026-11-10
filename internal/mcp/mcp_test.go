@@ -12,7 +12,7 @@ import (
 
 func runSession(t *testing.T, inputLines ...string) []Response {
 	t.Helper()
-	t.Setenv("SELFHOST_DIR", t.TempDir())
+	t.Setenv("PROMPT2SITE_DIR", t.TempDir())
 	inBuf := bytes.NewBufferString(strings.Join(inputLines, "\n") + "\n")
 	var outBuf, errBuf bytes.Buffer
 
@@ -46,7 +46,7 @@ func TestInitializeAndPing(t *testing.T) {
 		t.Fatalf("initialize devolvió error: %+v", resps[0].Error)
 	}
 	raw, _ := json.Marshal(resps[0].Result)
-	if !strings.Contains(string(raw), `"name":"selfhost"`) || !strings.Contains(string(raw), `"capabilities"`) {
+	if !strings.Contains(string(raw), `"name":"prompt2site"`) || !strings.Contains(string(raw), `"capabilities"`) {
 		t.Errorf("respuesta de initialize inesperada: %s", string(raw))
 	}
 	if resps[1].Error != nil {

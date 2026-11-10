@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// SiteConfig es el contenido de .selfhost.json. Todos los campos son
+// SiteConfig es el contenido de .prompt2site.json. Todos los campos son
 // opcionales; las claves desconocidas se rechazan (PLAN.md, sección 6).
 type SiteConfig struct {
 	Version   int               `json:"version"`
@@ -18,7 +18,7 @@ type SiteConfig struct {
 }
 
 // forbiddenHeaders son cabeceras que el usuario no puede fijar desde
-// .selfhost.json (hop-by-hop o gestionadas por el servidor).
+// .prompt2site.json (hop-by-hop o gestionadas por el servidor).
 var forbiddenHeaders = map[string]bool{
 	"content-length":    true,
 	"transfer-encoding": true,
@@ -26,7 +26,7 @@ var forbiddenHeaders = map[string]bool{
 	"host":              true,
 }
 
-// LoadSiteConfig lee y valida de forma estricta un .selfhost.json.
+// LoadSiteConfig lee y valida de forma estricta un .prompt2site.json.
 func LoadSiteConfig(path string) (SiteConfig, error) {
 	var cfg SiteConfig
 	data, err := os.ReadFile(path)
@@ -36,20 +36,20 @@ func LoadSiteConfig(path string) (SiteConfig, error) {
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&cfg); err != nil {
-		return cfg, fmt.Errorf(".selfhost.json inválido: %w", err)
+		return cfg, fmt.Errorf(".prompt2site.json inválido: %w", err)
 	}
 	if cfg.Version != 0 && cfg.Version != 1 {
-		return cfg, fmt.Errorf(".selfhost.json: versión no soportada %d (solo se admite 1)", cfg.Version)
+		return cfg, fmt.Errorf(".prompt2site.json: versión no soportada %d (solo se admite 1)", cfg.Version)
 	}
 	for name, value := range cfg.Headers {
 		if !validHeaderName(name) {
-			return cfg, fmt.Errorf(".selfhost.json: nombre de cabecera no válido %q", name)
+			return cfg, fmt.Errorf(".prompt2site.json: nombre de cabecera no válido %q", name)
 		}
 		if forbiddenHeaders[strings.ToLower(name)] {
-			return cfg, fmt.Errorf(".selfhost.json: la cabecera %q no puede fijarse desde la configuración", name)
+			return cfg, fmt.Errorf(".prompt2site.json: la cabecera %q no puede fijarse desde la configuración", name)
 		}
 		if strings.ContainsAny(value, "\r\n") {
-			return cfg, fmt.Errorf(".selfhost.json: la cabecera %q contiene un salto de línea", name)
+			return cfg, fmt.Errorf(".prompt2site.json: la cabecera %q contiene un salto de línea", name)
 		}
 	}
 	return cfg, nil

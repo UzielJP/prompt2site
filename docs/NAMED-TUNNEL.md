@@ -9,7 +9,7 @@ A diferencia de `quick` (que genera una URL temporal `*.trycloudflare.com` pensa
 
 1. Una **cuenta gratuita en Cloudflare** (https://dash.cloudflare.com/sign-up).
 2. Un **dominio activo** configurado en Cloudflare (la zona DNS debe apuntar a los nameservers de Cloudflare).
-3. `cloudflared` instalado en tu sistema o descargado mediante `selfhost doctor --fix`.
+3. `cloudflared` instalado en tu sistema o descargado mediante `prompt2site doctor --fix`.
 
 ---
 
@@ -30,7 +30,7 @@ A diferencia de `quick` (que genera una URL temporal `*.trycloudflare.com` pensa
 1. En la pantalla siguiente (**Install and run a connector**), seleccioná tu sistema operativo (Windows, macOS o Linux).
 2. Vas a ver un comando de ejemplo que incluye un parámetro `--token <TOKEN_LARGO>`.
 3. Copiá únicamente el valor del token (es una cadena alfanumérica larga en base64).
-4. **Importante:** Guardá este token en un lugar seguro. `selfhost` lo almacena localmente en `state.json` con permisos restrictivos (`0600`) y **nunca** lo muestra en pantalla, en logs ni en la lista de procesos de la máquina (utiliza `--token-file`).
+4. **Importante:** Guardá este token en un lugar seguro. `prompt2site` lo almacena localmente en `state.json` con permisos restrictivos (`0600`) y **nunca** lo muestra en pantalla, en logs ni en la lista de procesos de la máquina (utiliza `--token-file`).
 
 ---
 
@@ -50,12 +50,12 @@ A diferencia de `quick` (que genera una URL temporal `*.trycloudflare.com` pensa
 
 ---
 
-### Paso 4: Publicar el sitio con `selfhost`
+### Paso 4: Publicar el sitio con `prompt2site`
 
 Ejecutá el comando indicando el puerto fijo configurado en el panel, la URL pública y el token:
 
 ```bash
-selfhost publish ./mi-proyecto \
+prompt2site publish ./mi-proyecto \
   --mode named \
   --port 8080 \
   --public-url https://app.tudominio.com \
@@ -63,7 +63,7 @@ selfhost publish ./mi-proyecto \
   --yes
 ```
 
-`selfhost`:
+`prompt2site`:
 1. Validará y escaneará los archivos en `./mi-proyecto/site/`.
 2. Creará la release congelada en disco.
 3. Guardará el token con permisos `0600` en su estado local (`state.json`).
@@ -78,12 +78,12 @@ selfhost publish ./mi-proyecto \
 Podés consultar el estado y la URL activa en cualquier momento con:
 
 ```bash
-selfhost status
+prompt2site status
 ```
 
 O ver los registros de eventos con:
 
 ```bash
-selfhost logs mi-proyecto
+prompt2site logs mi-proyecto
 ```
 

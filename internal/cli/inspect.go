@@ -4,10 +4,10 @@ import (
 	"flag"
 	"fmt"
 
-	"selfhost/internal/inspect"
+	"prompt2site/internal/inspect"
 )
 
-// cmdInspect implementa `selfhost inspect <carpeta> [--json]`.
+// cmdInspect implementa `prompt2site inspect <carpeta> [--json]`.
 func (c *ctx) cmdInspect(args []string) int {
 	fs := c.newFlagSet("inspect")
 	if err := fs.Parse(reorderArgs(fs, args)); err != nil {
@@ -17,20 +17,20 @@ func (c *ctx) cmdInspect(args []string) int {
 		return ExitError
 	}
 	if fs.NArg() != 1 {
-		fmt.Fprintln(c.errOut, "selfhost inspect: se espera exactamente una carpeta")
+		fmt.Fprintln(c.errOut, "prompt2site inspect: se espera exactamente una carpeta")
 		return ExitError
 	}
 
 	dir := fs.Arg(0)
 	res, err := inspect.Inspect(dir)
 	if err != nil {
-		fmt.Fprintf(c.errOut, "selfhost inspect: %v\n", err)
+		fmt.Fprintf(c.errOut, "prompt2site inspect: %v\n", err)
 		return ExitError
 	}
 
 	if c.json {
 		if err := c.outputJSON(res); err != nil {
-			fmt.Fprintf(c.errOut, "selfhost inspect: %v\n", err)
+			fmt.Fprintf(c.errOut, "prompt2site inspect: %v\n", err)
 			return ExitError
 		}
 		return ExitOK

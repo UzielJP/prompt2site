@@ -1,4 +1,4 @@
-// Package cli implements the selfhost command-line interface.
+// Package cli implements the prompt2site command-line interface.
 //
 // Contract (PLAN.md, sección 4): todos los subcomandos aceptan --json y
 // respetan los códigos de salida 0 (éxito), 1 (error) y 2 (requiere
@@ -71,7 +71,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		usage(stdout)
 		return ExitOK
 	default:
-		fmt.Fprintf(stderr, "selfhost: comando desconocido %q\n", cmd)
+		fmt.Fprintf(stderr, "prompt2site: comando desconocido %q\n", cmd)
 		usage(stderr)
 		return ExitError
 	}
@@ -125,25 +125,25 @@ func reorderArgs(fs *flag.FlagSet, args []string) []string {
 
 // pending es el comportamiento de los stubs (H0).
 func (c *ctx) pending(name string) int {
-	fmt.Fprintf(c.errOut, "selfhost %s: pendiente de implementar (ver docs/PROGRESS.md)\n", name)
+	fmt.Fprintf(c.errOut, "prompt2site %s: pendiente de implementar (ver docs/PROGRESS.md)\n", name)
 	return ExitError
 }
 
 func usage(w io.Writer) {
-	fmt.Fprint(w, `selfhost publica una carpeta de tu PC como sitio web.
+	fmt.Fprint(w, `prompt2site publica una carpeta de tu PC como sitio web.
 
 Uso:
-  selfhost inspect <carpeta> [--json]     inspecciona y sugiere template
-  selfhost scaffold <carpeta> [--template T] [--force] [--json]  genera site/ con template
-  selfhost publish <carpeta> [flags]      publica una carpeta (sin --yes: muestra el resumen y sale con código 2)
-  selfhost status [--json]                estado de todos los sitios
-  selfhost logs <sitio> [--json]          últimos eventos de un sitio
-  selfhost stop <sitio> | --all           detiene y despublica
-  selfhost autostart on|off               registra o quita el inicio automático del demonio
-  selfhost doctor [--fix] [--json]        revisa requisitos; --fix descarga cloudflared
-  selfhost install-skill [--project <carpeta>]  copia las skills a los agentes detectados
-  selfhost mcp-serve                      servidor MCP (uso con agentes)
-  selfhost daemon                         uso interno: proceso de larga vida
+  prompt2site inspect <carpeta> [--json]     inspecciona y sugiere template
+  prompt2site scaffold <carpeta> [--template T] [--force] [--json]  genera site/ con template
+  prompt2site publish <carpeta> [flags]      publica una carpeta (sin --yes: muestra el resumen y sale con código 2)
+  prompt2site status [--json]                estado de todos los sitios
+  prompt2site logs <sitio> [--json]          últimos eventos de un sitio
+  prompt2site stop <sitio> | --all           detiene y despublica
+  prompt2site autostart on|off               registra o quita el inicio automático del demonio
+  prompt2site doctor [--fix] [--json]        revisa requisitos; --fix descarga cloudflared
+  prompt2site install-skill [--project <carpeta>]  copia las skills a los agentes detectados
+  prompt2site mcp-serve                      servidor MCP (uso con agentes)
+  prompt2site daemon                         uso interno: proceso de larga vida
 
 Flags comunes:
   --json    salida JSON estable

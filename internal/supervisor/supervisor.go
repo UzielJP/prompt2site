@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"selfhost/internal/tunnel"
+	"prompt2site/internal/tunnel"
 )
 
 // Config fija los parámetros del supervisor (valores del PLAN.md, sección 7).

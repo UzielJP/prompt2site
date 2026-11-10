@@ -27,9 +27,9 @@ func TestInstallSkillDefault(t *testing.T) {
 			t.Fatalf("no se pudo leer %s: %v", p, err)
 		}
 		s := string(data)
-		if strings.Contains(s, "name: selfhost-publish") {
+		if strings.Contains(s, "name: prompt2site-publish") {
 			foundPublish = true
-		} else if strings.Contains(s, "name: selfhost-make-page") {
+		} else if strings.Contains(s, "name: prompt2site-make-page") {
 			foundMakePage = true
 		} else {
 			t.Fatalf("archivo no contiene frontmatter conocido: %s", p)
@@ -91,8 +91,8 @@ func TestInstallSkillWithProject(t *testing.T) {
 	if err != nil {
 		t.Fatalf("no se pudo leer %s: %v", res.ProjectAgentMD, err)
 	}
-	if !strings.Contains(string(agentsData), "selfhost publish") {
-		t.Fatalf("AGENTS.md no menciona selfhost publish: %s", string(agentsData))
+	if !strings.Contains(string(agentsData), "prompt2site publish") {
+		t.Fatalf("AGENTS.md no menciona prompt2site publish: %s", string(agentsData))
 	}
 
 	// Comprobar la CLI

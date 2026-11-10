@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"selfhost/internal/release"
-	"selfhost/internal/state"
+	"prompt2site/internal/release"
+	"prompt2site/internal/state"
 )
 
 // publishRequest es el cuerpo de POST /publish.
@@ -53,11 +53,11 @@ func (d *Daemon) api() http.Handler {
 	return d.auth(mux)
 }
 
-// auth exige el token (X-Selfhost-Token o Authorization: Bearer). Nunca se
+// auth exige el token (X-Prompt2site-Token o Authorization: Bearer). Nunca se
 // loguea el token.
 func (d *Daemon) auth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		tok := r.Header.Get("X-Selfhost-Token")
+		tok := r.Header.Get("X-Prompt2site-Token")
 		if tok == "" {
 			if ah := r.Header.Get("Authorization"); strings.HasPrefix(ah, "Bearer ") {
 				tok = strings.TrimPrefix(ah, "Bearer ")

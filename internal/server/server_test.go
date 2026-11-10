@@ -34,7 +34,7 @@ func newTestRoot(t *testing.T) string {
 	write("docs/index.html", "<p>docs</p>")
 	write("about.html", "<p>about</p>")
 	write(".env", "SECRET=1")
-	write(".selfhost.json", `{"spa":true}`)
+	write(".prompt2site.json", `{"spa":true}`)
 	write("sub/.hidden.txt", "oculto")
 	write("big.bin", strings.Repeat("x", 100))
 	return root
@@ -130,7 +130,7 @@ func TestSymlinkEscape(t *testing.T) {
 
 func TestDotfiles(t *testing.T) {
 	s, _ := newTestServer(t, SiteConfig{})
-	for _, tc := range []string{"/.env", "/.selfhost.json", "/sub/.hidden.txt"} {
+	for _, tc := range []string{"/.env", "/.prompt2site.json", "/sub/.hidden.txt"} {
 		if rr := do(t, s.Handler(), "GET", tc, nil); rr.Code != 404 {
 			t.Errorf("%s -> %d (esperaba 404)", tc, rr.Code)
 		}
@@ -254,10 +254,10 @@ func TestCustomHeaders(t *testing.T) {
 	if rr.Header().Get("Cross-Origin-Embedder-Policy") != "require-corp" {
 		t.Errorf("falta COEP")
 	}
-	// .selfhost.json existe en el root pero nunca se sirve (dotfile).
-	rr = do(t, s.Handler(), "GET", "/.selfhost.json", nil)
+	// .prompt2site.json existe en el root pero nunca se sirve (dotfile).
+	rr = do(t, s.Handler(), "GET", "/.prompt2site.json", nil)
 	if rr.Code != 404 {
-		t.Fatalf(".selfhost.json servido: %d", rr.Code)
+		t.Fatalf(".prompt2site.json servido: %d", rr.Code)
 	}
 }
 
@@ -303,7 +303,7 @@ func TestAddrValidation(t *testing.T) {
 func TestConfigStrict(t *testing.T) {
 	dir := t.TempDir()
 	writeCfg := func(content string) string {
-		p := filepath.Join(dir, ".selfhost.json")
+		p := filepath.Join(dir, ".prompt2site.json")
 		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
 			t.Fatal(err)
 		}

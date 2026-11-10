@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 )
 
-const label = "com.selfhost.daemon"
+const label = "com.prompt2site.daemon"
 
 type darwinManager struct{}
 

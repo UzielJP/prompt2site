@@ -8,7 +8,7 @@ import (
 )
 
 func TestLoadSaveRoundtrip(t *testing.T) {
-	t.Setenv("SELFHOST_DIR", t.TempDir())
+	t.Setenv("PROMPT2SITE_DIR", t.TempDir())
 	f, err := Load()
 	if err != nil {
 		t.Fatal(err)
@@ -39,7 +39,7 @@ func TestSavePermissions(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("0600 se verifica solo en Unix")
 	}
-	t.Setenv("SELFHOST_DIR", t.TempDir())
+	t.Setenv("PROMPT2SITE_DIR", t.TempDir())
 	f, err := Load()
 	if err != nil {
 		t.Fatal(err)
@@ -62,7 +62,7 @@ func TestSavePermissions(t *testing.T) {
 }
 
 func TestReleasesDirUsesBase(t *testing.T) {
-	t.Setenv("SELFHOST_DIR", t.TempDir())
+	t.Setenv("PROMPT2SITE_DIR", t.TempDir())
 	got, err := ReleasesDir("../subir")
 	if err != nil {
 		t.Fatal(err)

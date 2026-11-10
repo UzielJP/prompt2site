@@ -12,12 +12,12 @@ import (
 	"strings"
 	"time"
 
-	"selfhost/internal/inspect"
-	"selfhost/internal/release"
-	"selfhost/internal/scaffold"
-	"selfhost/internal/server"
-	"selfhost/internal/state"
-	"selfhost/internal/templates"
+	"prompt2site/internal/inspect"
+	"prompt2site/internal/release"
+	"prompt2site/internal/scaffold"
+	"prompt2site/internal/server"
+	"prompt2site/internal/state"
+	"prompt2site/internal/templates"
 )
 
 func toolDefinitions() []ToolDefinition {
@@ -177,7 +177,7 @@ func (s *Server) callTool(_ context.Context, params CallToolParams) (*CallToolRe
 		}
 		contentPath := ""
 		if len(bytes.TrimSpace(args.Content)) > 0 && string(bytes.TrimSpace(args.Content)) != "null" {
-			tmp, err := os.CreateTemp("", "selfhost-mcp-content-*.json")
+			tmp, err := os.CreateTemp("", "prompt2site-mcp-content-*.json")
 			if err != nil {
 				return toolErrorResult(err), nil
 			}
@@ -254,7 +254,7 @@ func (s *Server) handlePublishSite(args PublishSiteParams) (any, error) {
 	if fi, err := os.Stat(siteDir); err != nil || !fi.IsDir() {
 		return nil, fmt.Errorf("no existe %s (ejecutá scaffold_site primero)", siteDir)
 	}
-	cfgPath := filepath.Join(siteDir, ".selfhost.json")
+	cfgPath := filepath.Join(siteDir, ".prompt2site.json")
 	if _, err := os.Stat(cfgPath); err == nil {
 		if _, err := server.LoadSiteConfig(cfgPath); err != nil {
 			return nil, err
@@ -357,7 +357,7 @@ func callDaemonAPI(method, path string, reqBody, respBody any) error {
 	}
 	data, err := os.ReadFile(filepath.Join(dir, "daemon.json"))
 	if err != nil {
-		return fmt.Errorf("el demonio de selfhost no está activo (%w)", err)
+		return fmt.Errorf("el demonio de prompt2site no está activo (%w)", err)
 	}
 	var info struct {
 		Port  int    `json:"port"`
@@ -380,7 +380,7 @@ func callDaemonAPI(method, path string, reqBody, respBody any) error {
 	if err != nil {
 		return err
 	}
-	hr.Header.Set("X-Selfhost-Token", info.Token)
+	hr.Header.Set("X-Prompt2site-Token", info.Token)
 	if reqBody != nil {
 		hr.Header.Set("Content-Type", "application/json")
 	}

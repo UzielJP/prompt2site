@@ -11,7 +11,7 @@ type logEvent struct {
 	Msg string `json:"msg"`
 }
 
-// cmdLogs implementa `selfhost logs <sitio>`.
+// cmdLogs implementa `prompt2site logs <sitio>`.
 func (c *ctx) cmdLogs(args []string) int {
 	fs := c.newFlagSet("logs")
 	if err := fs.Parse(reorderArgs(fs, args)); err != nil {
@@ -21,12 +21,12 @@ func (c *ctx) cmdLogs(args []string) int {
 		return ExitError
 	}
 	if fs.NArg() != 1 {
-		fmt.Fprintln(c.errOut, "selfhost logs: se espera un sitio")
+		fmt.Fprintln(c.errOut, "prompt2site logs: se espera un sitio")
 		return ExitError
 	}
 	client, err := c.ensureDaemon()
 	if err != nil {
-		fmt.Fprintf(c.errOut, "selfhost logs: %v\n", err)
+		fmt.Fprintf(c.errOut, "prompt2site logs: %v\n", err)
 		return ExitError
 	}
 	var out struct {
@@ -34,7 +34,7 @@ func (c *ctx) cmdLogs(args []string) int {
 	}
 	path := "/logs?name=" + url.QueryEscape(fs.Arg(0))
 	if _, err := client.do("GET", path, nil, &out); err != nil {
-		fmt.Fprintf(c.errOut, "selfhost logs: %v\n", err)
+		fmt.Fprintf(c.errOut, "prompt2site logs: %v\n", err)
 		return ExitError
 	}
 	if c.json {

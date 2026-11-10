@@ -1,8 +1,8 @@
-selfhost
-Copyright (C) 2026 selfhost contributors
+prompt2site
+Copyright (C) 2026 Uziel Juarez Piñeiro and prompt2site contributors
 
-This product is distributed under the GNU Affero General Public License,
-version 3 (see the LICENSE file in this distribution).
+This product is licensed under the Apache License, Version 2.0 (see the
+LICENSE file in this distribution).
 
 This product includes software developed as part of the Go programming
 language (https://go.dev/), which is governed by the following BSD-style

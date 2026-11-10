@@ -62,7 +62,7 @@ func (q *Quick) binary() (string, error) {
 	}
 	bin, ok := FindBinary()
 	if !ok {
-		return "", errors.New("cloudflared no encontrado (ejecutá `selfhost doctor --fix` para descargarlo)")
+		return "", errors.New("cloudflared no encontrado (ejecutá `prompt2site doctor --fix` para descargarlo)")
 	}
 	return bin, nil
 }

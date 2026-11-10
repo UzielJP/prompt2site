@@ -33,7 +33,7 @@ func New(in io.Reader, out io.Writer, errLog io.Writer) *Server {
 	return &Server{
 		in:  bufio.NewReader(in),
 		out: enc,
-		log: log.New(errLog, "[selfhost-mcp] ", log.LstdFlags),
+		log: log.New(errLog, "[prompt2site-mcp] ", log.LstdFlags),
 	}
 }
 
@@ -115,7 +115,7 @@ func (s *Server) dispatch(ctx context.Context, req Request) Response {
 					"tools": map[string]any{},
 				},
 				"serverInfo": map[string]any{
-					"name":    "selfhost",
+					"name":    "prompt2site",
 					"version": "1.0.0",
 				},
 			},

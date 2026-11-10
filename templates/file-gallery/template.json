@@ -5,7 +5,7 @@
   "description": "Explorador universal de archivos con búsqueda, filtro por tipo, vista previa y descarga",
   "triggers": ["archivos", "files", "galeria", "gallery", "descargas", "downloads", "mixto"],
   "requiredItemFields": ["entry"],
-  "selfhostConfig": {
+  "prompt2siteConfig": {
     "version": 1,
     "cleanUrls": true
   }

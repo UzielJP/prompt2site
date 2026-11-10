@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"selfhost/internal/inspect"
-	"selfhost/internal/templates"
+	"prompt2site/internal/inspect"
+	"prompt2site/internal/templates"
 )
 
 // Options configura la generación de site/.
@@ -29,7 +29,7 @@ type Result struct {
 	Files       int      `json:"files"`
 	Bytes       int64    `json:"bytes"`
 	ContentPath string   `json:"contentPath"` // ruta al content.json generado
-	ConfigPath  string   `json:"configPath"`  // ruta al .selfhost.json generado
+	ConfigPath  string   `json:"configPath"`  // ruta al .prompt2site.json generado
 	Warnings    []string `json:"warnings,omitempty"`
 }
 
@@ -163,19 +163,19 @@ func Run(opts Options) (*Result, error) {
 	res.Files++
 	res.Bytes += int64(len(contentBytes))
 
-	// 8. Generar .selfhost.json desde template.json.selfhostConfig.
-	cfg := meta.SelfhostConfig
+	// 8. Generar .prompt2site.json desde template.json.prompt2siteConfig.
+	cfg := meta.Prompt2siteConfig
 	if cfg.Version == 0 {
 		cfg.Version = 1
 	}
 	cfgBytes, err := json.MarshalIndent(cfg, "", "  ")
 	if err != nil {
-		return nil, fmt.Errorf("scaffold: serializando .selfhost.json: %w", err)
+		return nil, fmt.Errorf("scaffold: serializando .prompt2site.json: %w", err)
 	}
 	cfgBytes = append(cfgBytes, '\n')
-	configPath := filepath.Join(outDir, ".selfhost.json")
+	configPath := filepath.Join(outDir, ".prompt2site.json")
 	if err := os.WriteFile(configPath, cfgBytes, 0o644); err != nil {
-		return nil, fmt.Errorf("scaffold: escribiendo .selfhost.json: %w", err)
+		return nil, fmt.Errorf("scaffold: escribiendo .prompt2site.json: %w", err)
 	}
 	res.ConfigPath = configPath
 	res.Files++

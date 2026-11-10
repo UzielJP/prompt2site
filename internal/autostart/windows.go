@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-const taskName = "Selfhost"
+const taskName = "Prompt2site"
 
 type windowsManager struct{}
 

@@ -38,11 +38,11 @@ func TestGetWasmGames(t *testing.T) {
 	if meta.Name != "wasm-games" || meta.Version != 1 {
 		t.Errorf("meta inesperado: %+v", meta)
 	}
-	if meta.SelfhostConfig.Headers["Cross-Origin-Opener-Policy"] != "same-origin" {
-		t.Errorf("falta header COOP en wasm-games: %+v", meta.SelfhostConfig.Headers)
+	if meta.Prompt2siteConfig.Headers["Cross-Origin-Opener-Policy"] != "same-origin" {
+		t.Errorf("falta header COOP en wasm-games: %+v", meta.Prompt2siteConfig.Headers)
 	}
-	if meta.SelfhostConfig.Headers["Cross-Origin-Embedder-Policy"] != "require-corp" {
-		t.Errorf("falta header COEP en wasm-games: %+v", meta.SelfhostConfig.Headers)
+	if meta.Prompt2siteConfig.Headers["Cross-Origin-Embedder-Policy"] != "require-corp" {
+		t.Errorf("falta header COEP en wasm-games: %+v", meta.Prompt2siteConfig.Headers)
 	}
 }
 

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"selfhost/internal/server"
+	"prompt2site/internal/server"
 )
 
 // makeSource crea una carpeta site/ de prueba con archivos permitidos y
@@ -31,7 +31,7 @@ func makeSource(t *testing.T) string {
 	write(".git/config", "[core]")
 	write(".env", "TOKEN=abc12345678")
 	write(".hidden.txt", "oculto")
-	write(".selfhost.json", `{"spa":true}`)
+	write(".prompt2site.json", `{"spa":true}`)
 	write("big.bin", strings.Repeat("x", 4096))
 	return src
 }
@@ -65,7 +65,7 @@ func TestPublishExclusions(t *testing.T) {
 			t.Errorf("falta %s en la release", want)
 		}
 	}
-	for _, bad := range []string{"node_modules/pkg/index.js", ".git/config", ".env", ".hidden.txt", ".selfhost.json", "big.bin"} {
+	for _, bad := range []string{"node_modules/pkg/index.js", ".git/config", ".env", ".hidden.txt", ".prompt2site.json", "big.bin"} {
 		if got[bad] {
 			t.Errorf("%s no debería estar en la release", bad)
 		}

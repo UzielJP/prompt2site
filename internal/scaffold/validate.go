@@ -7,8 +7,8 @@ import (
 	"regexp"
 	"strings"
 
-	"selfhost/internal/inspect"
-	"selfhost/internal/server"
+	"prompt2site/internal/inspect"
+	"prompt2site/internal/server"
 )
 
 // ValidationError describe un problema detectado en el directorio site/ generado.
@@ -75,11 +75,11 @@ func Validate(siteDir string) ([]ValidationError, error) {
 		}
 	}
 
-	// 3. .selfhost.json existe y parsea correctamente.
-	configPath := filepath.Join(absSite, ".selfhost.json")
+	// 3. .prompt2site.json existe y parsea correctamente.
+	configPath := filepath.Join(absSite, ".prompt2site.json")
 	if _, err := server.LoadSiteConfig(configPath); err != nil {
 		errs = append(errs, ValidationError{
-			Path:    ".selfhost.json",
+			Path:    ".prompt2site.json",
 			Message: err.Error(),
 		})
 	}

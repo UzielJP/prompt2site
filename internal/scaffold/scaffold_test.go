@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"selfhost/internal/inspect"
-	"selfhost/internal/server"
+	"prompt2site/internal/inspect"
+	"prompt2site/internal/server"
 )
 
 func createAssets(t *testing.T, dir string, files map[string]string) {

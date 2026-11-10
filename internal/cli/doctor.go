@@ -4,10 +4,10 @@ import (
 	"flag"
 	"fmt"
 
-	"selfhost/internal/doctor"
+	"prompt2site/internal/doctor"
 )
 
-// cmdDoctor implementa `selfhost doctor [--fix]`.
+// cmdDoctor implementa `prompt2site doctor [--fix]`.
 func (c *ctx) cmdDoctor(args []string) int {
 	fix := false
 	fs := c.newFlagSet("doctor")
@@ -25,7 +25,7 @@ func (c *ctx) cmdDoctor(args []string) int {
 			// Re-revisar todo después del arreglo.
 			checks = doctor.Run()
 		} else {
-			fmt.Fprintf(c.errOut, "selfhost doctor --fix: %v\n", err)
+			fmt.Fprintf(c.errOut, "prompt2site doctor --fix: %v\n", err)
 		}
 	}
 
@@ -54,7 +54,7 @@ func (c *ctx) cmdDoctor(args []string) int {
 			fmt.Fprintln(c.out, line)
 		}
 		if !allOK && !fix {
-			fmt.Fprintln(c.errOut, "selfhost doctor: faltan requisitos; probá `selfhost doctor --fix`.")
+			fmt.Fprintln(c.errOut, "prompt2site doctor: faltan requisitos; probá `prompt2site doctor --fix`.")
 		}
 	}
 	if !allOK {

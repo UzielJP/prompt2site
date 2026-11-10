@@ -5,7 +5,7 @@ import (
 	"fmt"
 )
 
-// cmdStatus implementa `selfhost status`.
+// cmdStatus implementa `prompt2site status`.
 func (c *ctx) cmdStatus(args []string) int {
 	fs := c.newFlagSet("status")
 	if err := fs.Parse(reorderArgs(fs, args)); err != nil {
@@ -16,12 +16,12 @@ func (c *ctx) cmdStatus(args []string) int {
 	}
 	client, err := c.ensureDaemon()
 	if err != nil {
-		fmt.Fprintf(c.errOut, "selfhost status: %v\n", err)
+		fmt.Fprintf(c.errOut, "prompt2site status: %v\n", err)
 		return ExitError
 	}
 	var st statusResp
 	if _, err := client.do("GET", "/status", nil, &st); err != nil {
-		fmt.Fprintf(c.errOut, "selfhost status: %v\n", err)
+		fmt.Fprintf(c.errOut, "prompt2site status: %v\n", err)
 		return ExitError
 	}
 	if c.json {

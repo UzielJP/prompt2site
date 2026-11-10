@@ -1,11 +1,11 @@
-# Script de instalación para selfhost (Windows)
+# Script de instalación para prompt2site (Windows)
 # Uso en PowerShell:
 #   irm https://raw.githubusercontent.com/UzielJP/prompt2site/main/install.ps1 | iex
 
 $ErrorActionPreference = 'Stop'
 
-$Repo = if ($env:SELFHOST_REPO) { $env:SELFHOST_REPO } else { "UzielJP/prompt2site" }
-$Version = if ($env:SELFHOST_VERSION) { $env:SELFHOST_VERSION } else { "latest" }
+$Repo = if ($env:PROMPT2SITE_REPO) { $env:PROMPT2SITE_REPO } else { "UzielJP/prompt2site" }
+$Version = if ($env:PROMPT2SITE_VERSION) { $env:PROMPT2SITE_VERSION } else { "latest" }
 
 $Arch = switch ($env:PROCESSOR_ARCHITECTURE) {
     "AMD64" { "amd64" }
@@ -13,29 +13,29 @@ $Arch = switch ($env:PROCESSOR_ARCHITECTURE) {
     default { throw "Arquitectura no soportada: $env:PROCESSOR_ARCHITECTURE" }
 }
 
-$InstallDir = Join-Path $env:LOCALAPPDATA "Programs\selfhost"
+$InstallDir = Join-Path $env:LOCALAPPDATA "Programs\prompt2site"
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-$TargetExe = Join-Path $InstallDir "selfhost.exe"
+$TargetExe = Join-Path $InstallDir "prompt2site.exe"
 
-Write-Host "==> Instalando selfhost para Windows ($Arch)..." -ForegroundColor Cyan
+Write-Host "==> Instalando prompt2site para Windows ($Arch)..." -ForegroundColor Cyan
 
-if ((Test-Path "cmd\selfhost\main.go") -and (Get-Command go -ErrorAction SilentlyContinue)) {
+if ((Test-Path "cmd\prompt2site\main.go") -and (Get-Command go -ErrorAction SilentlyContinue)) {
     Write-Host "==> Compilando desde el código fuente local..." -ForegroundColor Yellow
-    go build -o $TargetExe ./cmd/selfhost
+    go build -o $TargetExe ./cmd/prompt2site
 } else {
-    $TempDir = Join-Path $env:TEMP "selfhost-install-$(Get-Random)"
+    $TempDir = Join-Path $env:TEMP "prompt2site-install-$(Get-Random)"
     New-Item -ItemType Directory -Force -Path $TempDir | Out-Null
     try {
         $ZipUrl = if ($Version -eq "latest") {
-            "https://github.com/$Repo/releases/latest/download/selfhost_windows_$Arch.zip"
+            "https://github.com/$Repo/releases/latest/download/prompt2site_windows_$Arch.zip"
         } else {
-            "https://github.com/$Repo/releases/download/$Version/selfhost_windows_$Arch.zip"
+            "https://github.com/$Repo/releases/download/$Version/prompt2site_windows_$Arch.zip"
         }
-        $ZipPath = Join-Path $TempDir "selfhost.zip"
+        $ZipPath = Join-Path $TempDir "prompt2site.zip"
         Write-Host "==> Descargando $ZipUrl..." -ForegroundColor Cyan
         Invoke-WebRequest -Uri $ZipUrl -OutFile $ZipPath
         Expand-Archive -Path $ZipPath -DestinationPath $TempDir -Force
-        Copy-Item -Path (Join-Path $TempDir "selfhost.exe") -Destination $TargetExe -Force
+        Copy-Item -Path (Join-Path $TempDir "prompt2site.exe") -Destination $TargetExe -Force
     } finally {
         Remove-Item -Recurse -Force $TempDir -ErrorAction SilentlyContinue
     }
@@ -57,5 +57,5 @@ Write-Host "==> Registrando la skill para agentes detectados..." -ForegroundColo
 Write-Host "==> Ejecutando chequeo inicial de doctor..." -ForegroundColor Cyan
 & $TargetExe doctor
 
-Write-Host "`n==> ¡Instalación completa! Podés ejecutar 'selfhost --help' en tu terminal." -ForegroundColor Green
+Write-Host "`n==> ¡Instalación completa! Podés ejecutar 'prompt2site --help' en tu terminal." -ForegroundColor Green
 

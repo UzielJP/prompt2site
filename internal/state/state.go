@@ -1,4 +1,4 @@
-// Package state resuelve el directorio de estado de selfhost (~/.selfhost o
+// Package state resuelve el directorio de estado de prompt2site (~/.prompt2site o
 // el directorio de configuración del usuario en Windows), las rutas de
 // releases por sitio y persiste state.json con permisos restrictivos.
 package state
@@ -41,11 +41,11 @@ type File struct {
 	path string
 }
 
-// Dir devuelve el directorio de estado de selfhost: ~/.selfhost en Unix y el
+// Dir devuelve el directorio de estado de prompt2site: ~/.prompt2site en Unix y el
 // directorio de configuración del usuario en Windows (PLAN.md, sección 2).
-// SELFHOST_DIR lo sobrescribe (tests).
+// PROMPT2SITE_DIR lo sobrescribe (tests).
 func Dir() (string, error) {
-	if d := os.Getenv("SELFHOST_DIR"); d != "" {
+	if d := os.Getenv("PROMPT2SITE_DIR"); d != "" {
 		return d, nil
 	}
 	if runtime.GOOS == "windows" {
@@ -53,13 +53,13 @@ func Dir() (string, error) {
 		if err != nil {
 			return "", err
 		}
-		return filepath.Join(base, "selfhost"), nil
+		return filepath.Join(base, "prompt2site"), nil
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(home, ".selfhost"), nil
+	return filepath.Join(home, ".prompt2site"), nil
 }
 
 // Ensure crea dir con permisos restrictivos (0700 en Unix).

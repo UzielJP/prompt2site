@@ -28,9 +28,9 @@
     docList.innerHTML = filtered.map(function (d) {
       var isActive = d.id === activeId ? ' active' : '';
       var ext = (d.extra && d.extra.extension) ? d.extra.extension : '';
-      return '<button type="button" class="dc-nav-item' + isActive + '" data-id="' + SelfhostUtils.escapeHtml(d.id) + '">' +
-        '<span>' + SelfhostUtils.escapeHtml(d.name) + '</span>' +
-        '<small>' + SelfhostUtils.escapeHtml(ext) + '</small>' +
+      return '<button type="button" class="dc-nav-item' + isActive + '" data-id="' + Prompt2siteUtils.escapeHtml(d.id) + '">' +
+        '<span>' + Prompt2siteUtils.escapeHtml(d.name) + '</span>' +
+        '<small>' + Prompt2siteUtils.escapeHtml(ext) + '</small>' +
       '</button>';
     }).join('');
 
@@ -55,8 +55,8 @@
 
     var ext = (doc.extra && doc.extra.extension ? doc.extra.extension : '').toLowerCase();
     var type = doc.type || '';
-    var safeUrl = SelfhostUtils.escapeHtml(doc.entry);
-    var safeName = SelfhostUtils.escapeHtml(doc.name);
+    var safeUrl = Prompt2siteUtils.escapeHtml(doc.entry);
+    var safeName = Prompt2siteUtils.escapeHtml(doc.name);
 
     if (type === 'pdf' || ext === '.pdf') {
       viewer.innerHTML = '<div class="dc-article">' +
@@ -73,16 +73,16 @@
       var text = await res.text();
 
       if (type === 'markdown' || ext === '.md' || ext === '.markdown') {
-        viewer.innerHTML = '<article class="dc-article">' + SelfhostUtils.parseMarkdown(text) + '</article>';
+        viewer.innerHTML = '<article class="dc-article">' + Prompt2siteUtils.parseMarkdown(text) + '</article>';
       } else {
         viewer.innerHTML = '<article class="dc-article">' +
           '<h1>' + safeName + '</h1>' +
-          '<pre>' + SelfhostUtils.escapeHtml(text) + '</pre>' +
+          '<pre>' + Prompt2siteUtils.escapeHtml(text) + '</pre>' +
         '</article>';
       }
     } catch (e) {
       viewer.innerHTML = '<div class="dc-article"><p>No se pudo cargar el documento (' +
-        SelfhostUtils.escapeHtml(e.message) + '). <a href="' + safeUrl + '" download>Descargar archivo</a></p></div>';
+        Prompt2siteUtils.escapeHtml(e.message) + '). <a href="' + safeUrl + '" download>Descargar archivo</a></p></div>';
     }
   }
 
@@ -95,13 +95,13 @@
     renderSidebar();
   });
 
-  SelfhostUtils.loadContent().then(function (data) {
+  Prompt2siteUtils.loadContent().then(function (data) {
     docs = Array.isArray(data.items) ? data.items : [];
     renderSidebar();
     if (docs.length > 0) {
       selectDoc(docs[0].id);
     }
   }).catch(function (err) {
-    viewer.innerHTML = '<div class="sh-empty">' + SelfhostUtils.escapeHtml(err.message) + '</div>';
+    viewer.innerHTML = '<div class="sh-empty">' + Prompt2siteUtils.escapeHtml(err.message) + '</div>';
   });
 })();

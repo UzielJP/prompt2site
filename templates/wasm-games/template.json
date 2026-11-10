@@ -5,7 +5,7 @@
   "description": "Galería de juegos y demos WASM con botón para jugar",
   "triggers": ["juegos", "wasm", "games", "demos", "emuladores"],
   "requiredItemFields": ["entry"],
-  "selfhostConfig": {
+  "prompt2siteConfig": {
     "version": 1,
     "headers": {
       "Cross-Origin-Opener-Policy": "same-origin",

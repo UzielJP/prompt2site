@@ -1,16 +1,16 @@
 # yaml-language-server: $schema=https://goreleaser.com/static/schema.json
 version: 2
 
-project_name: selfhost
+project_name: prompt2site
 
 before:
   hooks:
     - go mod tidy
 
 builds:
-  - id: selfhost
-    main: ./cmd/selfhost
-    binary: selfhost
+  - id: prompt2site
+    main: ./cmd/prompt2site
+    binary: prompt2site
     env:
       - CGO_ENABLED=0
     goos:
@@ -35,7 +35,8 @@ archives:
       - NOTICE
       - README.md
       - README.es.md
-      - skills/selfhost-publish/SKILL.md
+      - skills/prompt2site-publish/SKILL.md
+      - skills/prompt2site-make-page/SKILL.md
       - docs/NAMED-TUNNEL.md
 
 checksum:

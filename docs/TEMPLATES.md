@@ -1,6 +1,6 @@
-# Sistema de Templates en `selfhost`
+# Sistema de Templates en `prompt2site`
 
-`selfhost` incluye un motor de inspección y scaffolding determinista con **5 templates embebidos** (`go:embed`) en el binario. Permite generar un sitio web completo dentro de `<carpeta>/site/` sin conexión a internet, sin pasos de compilación (`npm`/`node`) y sin requerir IA.
+`prompt2site` incluye un motor de inspección y scaffolding determinista con **5 templates embebidos** (`go:embed`) en el binario. Permite generar un sitio web completo dentro de `<carpeta>/site/` sin conexión a internet, sin pasos de compilación (`npm`/`node`) y sin requerir IA.
 
 ---
 
@@ -8,17 +8,17 @@
 
 ```bash
 # 1. Inspeccionar la carpeta y ver el template sugerido
-selfhost inspect ./mis-archivos
+prompt2site inspect ./mis-archivos
 
 # 2. Generar site/ con el template auto-detectado (o forzar uno con --template)
-selfhost scaffold ./mis-archivos
-# o p. ej.: selfhost scaffold ./mis-archivos --template photo-wall --force
+prompt2site scaffold ./mis-archivos
+# o p. ej.: prompt2site scaffold ./mis-archivos --template photo-wall --force
 
 # 3. Previsualizar qué se va a exponer (sale con código 2 sin --yes)
-selfhost publish ./mis-archivos --name mi-sitio
+prompt2site publish ./mis-archivos --name mi-sitio
 
 # 4. Publicar con confirmación explícita
-selfhost publish ./mis-archivos --name mi-sitio --yes
+prompt2site publish ./mis-archivos --name mi-sitio --yes
 ```
 
 ---
@@ -27,7 +27,7 @@ selfhost publish ./mis-archivos --name mi-sitio --yes
 
 | Template | Cuándo se sugiere (`inspect`) | Qué genera y cómo funciona |
 |---|---|---|
-| `wasm-games` | ≥1 archivo `.wasm` (confianza `high`) | Catálogo de juegos/demos WebAssembly con tarjetas, ícono gamepad de fallback, reproductor integrado y `.selfhost.json` con cabeceras `COOP`/`COEP` para `SharedArrayBuffer`. Copia los assets a `site/games/`. |
+| `wasm-games` | ≥1 archivo `.wasm` (confianza `high`) | Catálogo de juegos/demos WebAssembly con tarjetas, ícono gamepad de fallback, reproductor integrado y `.prompt2site.json` con cabeceras `COOP`/`COEP` para `SharedArrayBuffer`. Copia los assets a `site/games/`. |
 | `photo-wall` | ≥80% imágenes (`.jpg`, `.png`, `.webp`, `.gif`, `.avif`, `.heic`, `.bmp`, `.svg`) | Galería fotográfica estilo masonry (CSS columns), carga diferida (`loading="lazy"`), contador de fotos y visor lightbox con navegación por teclado (`←`, `→`, `Esc`). |
 | `docs` | ≥80% documentos `.md` o `.txt` | Visor de documentación con barra lateral filtrable. Renderiza Markdown a HTML en el cliente (sin dependencias externas), muestra `.txt` en `<pre>` e incrusta `.pdf` en `<iframe>`. |
 | `landing` | ≤5 archivos combinando imágenes y texto | Página de presentación con sección Hero, tarjetas de características mapeadas desde `content.json` y llamada a la acción (CTA). |
@@ -87,9 +87,9 @@ Todos los templates consumen `./content.json` al cargar en el navegador. El esqu
 ## 4. Cómo agregar o modificar un template
 
 1. Creá una carpeta bajo `templates/<nombre-del-template>/` con:
-   - `template.json` (metadatos: `name`, `version: 1`, `displayName`, `description`, `triggers`, `requiredItemFields`, `selfhostConfig`).
+   - `template.json` (metadatos: `name`, `version: 1`, `displayName`, `description`, `triggers`, `requiredItemFields`, `prompt2siteConfig`).
    - `index.html` (debe enlazar `./reset.css`, `./style.css`, `./utils.js` y `./app.js`).
    - `style.css` (estilos específicos usando las variables CSS de `reset.css`).
-   - `app.js` (consume `SelfhostUtils.loadContent()`).
+   - `app.js` (consume `Prompt2siteUtils.loadContent()`).
 2. Agregá el directorio a la directiva `//go:embed` en `templates/embed.go`.
 3. Ejecutá `go test ./internal/templates/... ./internal/scaffold/...` para verificar que el contrato y el validador post-scaffold pasen en verde.

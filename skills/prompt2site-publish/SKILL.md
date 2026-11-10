@@ -1,11 +1,11 @@
 ---
-name: selfhost-publish
-description: Crear una página web con el contenido de una carpeta y publicarla en internet desde esta PC usando el comando `selfhost`. Usar cuando el usuario pida hacer, publicar, actualizar o ver el estado de una página o sitio web.
+name: prompt2site-publish
+description: Crear una página web con el contenido de una carpeta y publicarla en internet desde esta PC usando el comando `prompt2site`. Usar cuando el usuario pida hacer, publicar, actualizar o ver el estado de una página o sitio web.
 ---
 
-# Publicar un sitio con selfhost
+# Publicar un sitio con prompt2site
 
-Esta skill te permite tomar los archivos de una carpeta, armar un sitio web y exponerlo a internet directamente desde la computadora del usuario usando `selfhost`.
+Esta skill te permite tomar los archivos de una carpeta, armar un sitio web y exponerlo a internet directamente desde la computadora del usuario usando `prompt2site`.
 
 ---
 
@@ -14,10 +14,10 @@ Esta skill te permite tomar los archivos de una carpeta, armar un sitio web y ex
 Antes de hacer nada, verificá que el entorno cuente con lo necesario:
 
 ```bash
-selfhost doctor --json
+prompt2site doctor --json
 ```
 
-- Si falta `cloudflared`, ejecutá `selfhost doctor --fix` para descargarlo automáticamente desde la release oficial de Cloudflare.
+- Si falta `cloudflared`, ejecutá `prompt2site doctor --fix` para descargarlo automáticamente desde la release oficial de Cloudflare.
 - Si falta `ssh`, avisale al usuario (el modo `quick` funciona igualmente sin `ssh`, pero `ssh` sirve de respaldo).
 - Si algún puerto o permiso está bloqueado, revisá el detalle del JSON devuelto.
 
@@ -25,25 +25,25 @@ selfhost doctor --json
 
 ## 2. Inspeccionar la carpeta y crear el sitio con templates
 
-> **REGLA IMPERATIVA:** Si hay un template disponible que cubra el caso (`wasm-games`, `photo-wall`, `docs`, `landing`, `file-gallery`), **usá el template con `selfhost scaffold`**. **NO inventes HTML libre** salvo que el usuario pida explícitamente algo que ningún template cubre.
+> **REGLA IMPERATIVA:** Si hay un template disponible que cubra el caso (`wasm-games`, `photo-wall`, `docs`, `landing`, `file-gallery`), **usá el template con `prompt2site scaffold`**. **NO inventes HTML libre** salvo que el usuario pida explícitamente algo que ningún template cubre.
 
-1. **Inspeccioná la carpeta con `selfhost inspect`:**
+1. **Inspeccioná la carpeta con `prompt2site inspect`:**
    ```bash
-   selfhost inspect <carpeta> --json
+   prompt2site inspect <carpeta> --json
    ```
    Mostrale al usuario: *"Detecté N archivos, sugiero el template X. ¿Procedo?"*
-2. **Generá `site/` con `selfhost scaffold`:**
+2. **Generá `site/` con `prompt2site scaffold`:**
    ```bash
-   selfhost scaffold <carpeta> [--template X] [--force] --json
+   prompt2site scaffold <carpeta> [--template X] [--force] --json
    ```
    > **REGLA CRÍTICA:** Nunca modifiques, renombres ni borres los archivos originales del usuario fuera de `site/`.
 3. **Personalizá `site/content.json` si el usuario lo pidió:**
    Ajustá `title`, `description`, `theme` (`"dark"`, `"light"`, `"auto"`) o las descripciones de `items` en `site/content.json` sin inventar HTML nuevo.
 4. **Seguridad y privacidad:**
    - **NUNCA** coloques claves de API, contraseñas, tokens ni archivos `.env` dentro de `site/`.
-   - `selfhost` cuenta con un escáner estricto de secretos: si encuentra un patrón de clave privada o token, **bloqueará** la publicación.
-5. **Configuración opcional (`site/.selfhost.json`):**
-   `selfhost scaffold` ya genera `site/.selfhost.json` automáticamente (incluyendo cabeceras COOP/COEP para `wasm-games`). Si necesitás ajustarlo manualmente:
+   - `prompt2site` cuenta con un escáner estricto de secretos: si encuentra un patrón de clave privada o token, **bloqueará** la publicación.
+5. **Configuración opcional (`site/.prompt2site.json`):**
+   `prompt2site scaffold` ya genera `site/.prompt2site.json` automáticamente (incluyendo cabeceras COOP/COEP para `wasm-games`). Si necesitás ajustarlo manualmente:
    - Para Single Page Applications (SPA):
      ```json
      {
@@ -77,7 +77,7 @@ selfhost doctor --json
 Ejecutá `publish` sin `--yes`:
 
 ```bash
-selfhost publish <carpeta> --name <nombre-del-sitio> --json
+prompt2site publish <carpeta> --name <nombre-del-sitio> --json
 ```
 
 - Este paso escanea secretos, genera la release congelada y calcula el resumen de archivos y bytes que se expondrán.
@@ -88,10 +88,10 @@ selfhost publish <carpeta> --name <nombre-del-sitio> --json
 Una vez que el usuario dé su aprobación:
 
 ```bash
-selfhost publish <carpeta> --name <nombre-del-sitio> --yes --json
+prompt2site publish <carpeta> --name <nombre-del-sitio> --yes --json
 ```
 
-- `selfhost` iniciará el servidor local en `127.0.0.1` y activará el túnel.
+- `prompt2site` iniciará el servidor local en `127.0.0.1` y activará el túnel.
 - Obtené la `publicUrl` de la respuesta JSON.
 - Verificá de inmediato la disponibilidad con una solicitud HEAD:
   ```bash
@@ -111,7 +111,7 @@ selfhost publish <carpeta> --name <nombre-del-sitio> --yes --json
    - Requiere un dominio propio en Cloudflare y configurar el túnel previamente (ver `docs/NAMED-TUNNEL.md`).
    - Comando:
      ```bash
-     selfhost publish <carpeta> --name <nombre> --mode named --port <puerto> --public-url https://tudominio.com --tunnel-token "<token>" --yes
+     prompt2site publish <carpeta> --name <nombre> --mode named --port <puerto> --public-url https://tudominio.com --tunnel-token "<token>" --yes
      ```
 3. **Modo `ssh` (respaldo):**
    - Utiliza `localhost.run` mediante el cliente SSH del sistema. Es automático como respaldo si `cloudflared` falla.
@@ -122,20 +122,19 @@ selfhost publish <carpeta> --name <nombre-del-sitio> --yes --json
 
 - **Ver sitios activos y salud:**
   ```bash
-  selfhost status --json
+  prompt2site status --json
   ```
 - **Ver registros y eventos de recuperación:**
   ```bash
-  selfhost logs <nombre-del-sitio> --json
+  prompt2site logs <nombre-del-sitio> --json
   ```
 - **Actualizar el contenido:**
-  Modificá los archivos en `site/` y ejecutá nuevamente `selfhost publish <carpeta> --name <nombre-del-sitio> --yes`. El reemplazo de la release es atómico y sin corte de servicio.
+  Modificá los archivos en `site/` y ejecutá nuevamente `prompt2site publish <carpeta> --name <nombre-del-sitio> --yes`. El reemplazo de la release es atómico y sin corte de servicio.
 - **Detener un sitio:**
   ```bash
-  selfhost stop <nombre-del-sitio>
+  prompt2site stop <nombre-del-sitio>
   ```
 - **Detener todo el demonio:**
   ```bash
-  selfhost stop --all
+  prompt2site stop --all
   ```
-

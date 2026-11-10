@@ -17,9 +17,9 @@ func TestNamedEmitsFixedURL(t *testing.T) {
 		w.Write([]byte("ok"))
 	}))
 	t.Cleanup(srv.Close)
-	t.Setenv("SELFHOST_FAKE_CLOUDFLARED", "1")
-	t.Setenv("SELFHOST_FAKE_MODE", "named")
-	t.Setenv("SELFHOST_FAKE_URL", srv.URL)
+	t.Setenv("PROMPT2SITE_FAKE_CLOUDFLARED", "1")
+	t.Setenv("PROMPT2SITE_FAKE_MODE", "named")
+	t.Setenv("PROMPT2SITE_FAKE_URL", srv.URL)
 
 	n := &Named{
 		Binary:     os.Args[0],
@@ -57,9 +57,9 @@ func TestNamedTokenNotInArgs(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	argsFile := filepath.Join(t.TempDir(), "args.txt")
-	t.Setenv("SELFHOST_FAKE_CLOUDFLARED", "1")
-	t.Setenv("SELFHOST_FAKE_MODE", "named")
-	t.Setenv("SELFHOST_FAKE_ARGS_FILE", argsFile)
+	t.Setenv("PROMPT2SITE_FAKE_CLOUDFLARED", "1")
+	t.Setenv("PROMPT2SITE_FAKE_MODE", "named")
+	t.Setenv("PROMPT2SITE_FAKE_ARGS_FILE", argsFile)
 
 	const token = "token-super-secreto-123456"
 	n := &Named{
@@ -106,7 +106,7 @@ func TestNamedTokenNotInArgs(t *testing.T) {
 	// El archivo de token era legible y se elimina al terminar Run.
 	tokenFile := ""
 	for _, line := range strings.Split(args, "\n") {
-		if i := strings.Index(line, "selfhost-token-"); i >= 0 {
+		if i := strings.Index(line, "prompt2site-token-"); i >= 0 {
 			tokenFile = line[i:]
 		}
 	}

@@ -59,7 +59,7 @@
       var active = state.activeType === t ? ' active' : '';
       var label = TYPE_LABELS[t] || t;
       return '<button type="button" class="fg-filter-btn' + active + '" data-type="' +
-        SelfhostUtils.escapeHtml(t) + '">' + SelfhostUtils.escapeHtml(label) + '</button>';
+        Prompt2siteUtils.escapeHtml(t) + '">' + Prompt2siteUtils.escapeHtml(label) + '</button>';
     }).join('');
   }
 
@@ -84,7 +84,7 @@
     container.innerHTML = filtered.map(function (it, idx) {
       var t = it.type || 'other';
       var icon = TYPE_ICONS[t] || TYPE_ICONS.other;
-      var size = it.extra && it.extra.size ? SelfhostUtils.formatBytes(it.extra.size) : '';
+      var size = it.extra && it.extra.size ? Prompt2siteUtils.formatBytes(it.extra.size) : '';
       var ext = it.extra && it.extra.extension ? it.extra.extension : '';
       var metaParts = [TYPE_LABELS[t] || t];
       if (ext) metaParts.push(ext);
@@ -92,7 +92,7 @@
 
       var thumbSrc = it.thumb || (t === 'image' ? it.entry : '');
       var thumbHtml = thumbSrc
-        ? '<img src="' + SelfhostUtils.escapeHtml(thumbSrc) + '" alt="' + SelfhostUtils.escapeHtml(it.name) + '" loading="lazy">'
+        ? '<img src="' + Prompt2siteUtils.escapeHtml(thumbSrc) + '" alt="' + Prompt2siteUtils.escapeHtml(it.name) + '" loading="lazy">'
         : '<span>' + icon + '</span>';
 
       var previewBtn = canPreview(t) && it.entry
@@ -100,15 +100,15 @@
         : '';
 
       var downloadBtn = it.entry
-        ? '<a class="fg-btn fg-btn-primary" href="' + SelfhostUtils.escapeHtml(it.entry) + '" download>Descargar</a>'
+        ? '<a class="fg-btn fg-btn-primary" href="' + Prompt2siteUtils.escapeHtml(it.entry) + '" download>Descargar</a>'
         : '';
 
       return '<article class="fg-card">' +
         '<div class="fg-thumb">' + thumbHtml + '</div>' +
         '<div class="fg-info">' +
-          '<div class="fg-name" title="' + SelfhostUtils.escapeHtml(it.name) + '">' + SelfhostUtils.escapeHtml(it.name) + '</div>' +
-          '<div class="fg-meta">' + SelfhostUtils.escapeHtml(metaParts.join(' · ')) + '</div>' +
-          (it.description ? '<div class="fg-meta">' + SelfhostUtils.escapeHtml(it.description) + '</div>' : '') +
+          '<div class="fg-name" title="' + Prompt2siteUtils.escapeHtml(it.name) + '">' + Prompt2siteUtils.escapeHtml(it.name) + '</div>' +
+          '<div class="fg-meta">' + Prompt2siteUtils.escapeHtml(metaParts.join(' · ')) + '</div>' +
+          (it.description ? '<div class="fg-meta">' + Prompt2siteUtils.escapeHtml(it.description) + '</div>' : '') +
         '</div>' +
         '<div class="fg-actions">' + previewBtn + downloadBtn + '</div>' +
       '</article>';
@@ -129,13 +129,13 @@
     modalBody.innerHTML = '<p>Cargando vista previa...</p>';
     modal.hidden = false;
 
-    var url = SelfhostUtils.escapeHtml(item.entry);
+    var url = Prompt2siteUtils.escapeHtml(item.entry);
     var t = item.type || 'other';
 
     if (t === 'image') {
-      modalBody.innerHTML = '<img src="' + url + '" alt="' + SelfhostUtils.escapeHtml(item.name) + '">';
+      modalBody.innerHTML = '<img src="' + url + '" alt="' + Prompt2siteUtils.escapeHtml(item.name) + '">';
     } else if (t === 'pdf') {
-      modalBody.innerHTML = '<iframe src="' + url + '" title="' + SelfhostUtils.escapeHtml(item.name) + '"></iframe>';
+      modalBody.innerHTML = '<iframe src="' + url + '" title="' + Prompt2siteUtils.escapeHtml(item.name) + '"></iframe>';
     } else if (t === 'audio') {
       modalBody.innerHTML = '<audio controls autoplay src="' + url + '"></audio>';
     } else if (t === 'video') {
@@ -144,7 +144,7 @@
       try {
         var res = await fetch(item.entry);
         var text = await res.text();
-        modalBody.innerHTML = '<div class="fg-markdown">' + SelfhostUtils.parseMarkdown(text) + '</div>';
+        modalBody.innerHTML = '<div class="fg-markdown">' + Prompt2siteUtils.parseMarkdown(text) + '</div>';
       } catch (e) {
         modalBody.innerHTML = '<p>No se pudo cargar el documento.</p>';
       }
@@ -152,7 +152,7 @@
       try {
         var resTxt = await fetch(item.entry);
         var raw = await resTxt.text();
-        modalBody.innerHTML = '<pre class="fg-markdown"><code>' + SelfhostUtils.escapeHtml(raw) + '</code></pre>';
+        modalBody.innerHTML = '<pre class="fg-markdown"><code>' + Prompt2siteUtils.escapeHtml(raw) + '</code></pre>';
       } catch (e) {
         modalBody.innerHTML = '<p>No se pudo previsualizar este archivo.</p>';
       }
@@ -201,11 +201,11 @@
     renderItems();
   });
 
-  SelfhostUtils.loadContent().then(function (data) {
+  Prompt2siteUtils.loadContent().then(function (data) {
     state.items = Array.isArray(data.items) ? data.items : [];
     renderFilters();
     renderItems();
   }).catch(function (err) {
-    container.innerHTML = '<div class="sh-empty">' + SelfhostUtils.escapeHtml(err.message) + '</div>';
+    container.innerHTML = '<div class="sh-empty">' + Prompt2siteUtils.escapeHtml(err.message) + '</div>';
   });
 })();

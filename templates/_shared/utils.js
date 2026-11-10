@@ -1,4 +1,4 @@
-/* Utilidades compartidas para los templates de selfhost */
+/* Utilidades compartidas para los templates de prompt2site */
 (function (global) {
   'use strict';
 
@@ -43,7 +43,7 @@
   function initTheme(defaultTheme) {
     var saved = null;
     try {
-      saved = localStorage.getItem('selfhost-theme');
+      saved = localStorage.getItem('prompt2site-theme');
     } catch (_) {}
     var initial = saved || defaultTheme || 'auto';
     applyTheme(initial);
@@ -57,7 +57,7 @@
           (!current && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         var next = isDark ? 'light' : 'dark';
         try {
-          localStorage.setItem('selfhost-theme', next);
+          localStorage.setItem('prompt2site-theme', next);
         } catch (_) {}
         applyTheme(next);
       });
@@ -193,7 +193,7 @@
     return html.join('\n');
   }
 
-  global.SelfhostUtils = {
+  global.Prompt2siteUtils = {
     escapeHtml: escapeHtml,
     formatBytes: formatBytes,
     loadContent: loadContent,

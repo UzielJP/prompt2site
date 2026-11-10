@@ -32,10 +32,10 @@ func TestSSHURLAndDomainChange(t *testing.T) {
 	}))
 	t.Cleanup(srv2.Close)
 
-	t.Setenv("SELFHOST_FAKE_CLOUDFLARED", "1")
-	t.Setenv("SELFHOST_FAKE_MODE", "ssh")
-	t.Setenv("SELFHOST_FAKE_URL", srv1.URL)
-	t.Setenv("SELFHOST_FAKE_URL2", srv2.URL)
+	t.Setenv("PROMPT2SITE_FAKE_CLOUDFLARED", "1")
+	t.Setenv("PROMPT2SITE_FAKE_MODE", "ssh")
+	t.Setenv("PROMPT2SITE_FAKE_URL", srv1.URL)
+	t.Setenv("PROMPT2SITE_FAKE_URL2", srv2.URL)
 
 	s := &SSH{
 		Binary:     os.Args[0],

@@ -1,3 +1,3 @@
 // Package templates administra el catálogo de templates embebidos en el binario
-// de selfhost.
+// de prompt2site.
 package templates

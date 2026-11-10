@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"selfhost/skills"
+	"prompt2site/skills"
 )
 
 // InstallResult resume los archivos creados o actualizados por install-skill.
@@ -15,7 +15,7 @@ type InstallResult struct {
 	ProjectAgentMD string   `json:"projectAgentsMd,omitempty"`
 }
 
-// cmdInstallSkill implementa `selfhost install-skill [--project <carpeta>]`.
+// cmdInstallSkill implementa `prompt2site install-skill [--project <carpeta>]`.
 func (c *ctx) cmdInstallSkill(args []string) int {
 	var projectDir string
 	fs := c.newFlagSet("install-skill")
@@ -30,7 +30,7 @@ func (c *ctx) cmdInstallSkill(args []string) int {
 
 	res, err := runInstallSkill("", projectDir)
 	if err != nil {
-		fmt.Fprintf(c.errOut, "selfhost install-skill: %v\n", err)
+		fmt.Fprintf(c.errOut, "prompt2site install-skill: %v\n", err)
 		return ExitError
 	}
 
@@ -39,7 +39,7 @@ func (c *ctx) cmdInstallSkill(args []string) int {
 		return ExitOK
 	}
 
-	fmt.Fprintln(c.out, "Skills `selfhost-publish` y `selfhost-make-page` instaladas correctamente:")
+	fmt.Fprintln(c.out, "Skills `prompt2site-publish` y `prompt2site-make-page` instaladas correctamente:")
 	for _, p := range res.InstalledPaths {
 		fmt.Fprintf(c.out, "  ✓ %s\n", p)
 	}
@@ -120,17 +120,17 @@ func runInstallSkill(homeDir, projectDir string) (*InstallResult, error) {
 		agentsFile := filepath.Join(projAbs, "AGENTS.md")
 		agentsContent := `# Instrucciones para agentes de IA
 
-Este proyecto utiliza ` + "`selfhost`" + ` para generar y exponer sitios web a internet desde esta PC.
+Este proyecto utiliza ` + "`prompt2site`" + ` para generar y exponer sitios web a internet desde esta PC.
 
 ## Flujo con templates y publicación
 1. Inspeccioná la carpeta y el template sugerido:
-   ` + "```bash\n   selfhost inspect . --json\n   ```" + `
+   ` + "```bash\n   prompt2site inspect . --json\n   ```" + `
 2. Generá el sitio en ` + "`site/`" + ` usando el template adecuado (no inventes HTML libre si un template aplica):
-   ` + "```bash\n   selfhost scaffold . --json\n   ```" + `
+   ` + "```bash\n   prompt2site scaffold . --json\n   ```" + `
 3. Mostrá el resumen al usuario antes de publicar (código de salida 2) y, tras su confirmación, ejecutá:
-   ` + "```bash\n   selfhost publish . --yes\n   ```" + `
+   ` + "```bash\n   prompt2site publish . --yes\n   ```" + `
 4. Para consultar el estado del sitio:
-   ` + "```bash\n   selfhost status\n   ```" + `
+   ` + "```bash\n   prompt2site status\n   ```" + `
 `
 		if err := os.WriteFile(agentsFile, []byte(agentsContent), 0o644); err != nil {
 			return nil, fmt.Errorf("no se pudo escribir %s: %w", agentsFile, err)
@@ -146,8 +146,8 @@ func installAllSkillsInBase(skillsBaseDir string) ([]string, error) {
 		name string
 		data []byte
 	}{
-		{"selfhost-publish", skills.PublishSkill},
-		{"selfhost-make-page", skills.MakePageSkill},
+		{"prompt2site-publish", skills.PublishSkill},
+		{"prompt2site-make-page", skills.MakePageSkill},
 	}
 	var out []string
 	for _, it := range items {

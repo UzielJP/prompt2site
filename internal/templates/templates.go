@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"selfhost/internal/server"
-	rootTemplates "selfhost/templates"
+	"prompt2site/internal/server"
+	rootTemplates "prompt2site/templates"
 )
 
 // TemplateMeta modela los metadatos declarados en template.json.
@@ -21,7 +21,7 @@ type TemplateMeta struct {
 	Description        string            `json:"description"`
 	Triggers           []string          `json:"triggers"`
 	RequiredItemFields []string          `json:"requiredItemFields"`
-	SelfhostConfig     server.SiteConfig `json:"selfhostConfig"`
+	Prompt2siteConfig  server.SiteConfig `json:"prompt2siteConfig"`
 }
 
 // List devuelve la lista de templates disponibles ordenados por nombre.

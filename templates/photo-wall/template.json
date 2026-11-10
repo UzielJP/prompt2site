@@ -5,7 +5,7 @@
   "description": "Galería fotográfica masonry con visor lightbox y navegación por teclado",
   "triggers": ["fotos", "photos", "imagenes", "images", "galeria", "album", "portfolio"],
   "requiredItemFields": ["entry"],
-  "selfhostConfig": {
+  "prompt2siteConfig": {
     "version": 1,
     "cleanUrls": true
   }

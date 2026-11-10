@@ -5,7 +5,7 @@
   "description": "Visor de documentación con barra lateral, búsqueda y renderizado de Markdown, texto y PDF",
   "triggers": ["docs", "documentacion", "apuntes", "notas", "markdown", "wiki", "manual"],
   "requiredItemFields": ["entry"],
-  "selfhostConfig": {
+  "prompt2siteConfig": {
     "version": 1,
     "cleanUrls": true
   }

@@ -115,7 +115,7 @@ func (n *Named) binary() (string, error) {
 	}
 	bin, ok := FindBinary()
 	if !ok {
-		return "", errors.New("cloudflared no encontrado (ejecutá `selfhost doctor --fix` para descargarlo)")
+		return "", errors.New("cloudflared no encontrado (ejecutá `prompt2site doctor --fix` para descargarlo)")
 	}
 	return bin, nil
 }
@@ -123,7 +123,7 @@ func (n *Named) binary() (string, error) {
 // writeTokenFile escribe el token en un archivo temporal 0600 (el token
 // nunca va en argv ni en logs).
 func writeTokenFile(token string) (string, error) {
-	f, err := os.CreateTemp("", "selfhost-token-*.txt")
+	f, err := os.CreateTemp("", "prompt2site-token-*.txt")
 	if err != nil {
 		return "", fmt.Errorf("no se pudo crear el archivo de token: %w", err)
 	}

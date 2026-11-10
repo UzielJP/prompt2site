@@ -19,8 +19,8 @@
     }
     grid.className = 'pw-masonry';
     grid.innerHTML = photos.map(function (item, idx) {
-      var src = SelfhostUtils.escapeHtml(item.thumb || item.entry);
-      var name = SelfhostUtils.escapeHtml(item.name || ('Foto ' + (idx + 1)));
+      var src = Prompt2siteUtils.escapeHtml(item.thumb || item.entry);
+      var name = Prompt2siteUtils.escapeHtml(item.name || ('Foto ' + (idx + 1)));
       return '<button type="button" class="pw-item" data-index="' + idx + '" aria-label="Ver ' + name + '">' +
         '<img src="' + src + '" alt="' + name + '" loading="lazy">' +
         '<div class="pw-item-caption">' + name + '</div>' +
@@ -69,10 +69,10 @@
     if (e.key === 'ArrowRight') stepLightbox(1);
   });
 
-  SelfhostUtils.loadContent().then(function (data) {
+  Prompt2siteUtils.loadContent().then(function (data) {
     photos = Array.isArray(data.items) ? data.items : [];
     render();
   }).catch(function (err) {
-    grid.innerHTML = '<div class="sh-empty">' + SelfhostUtils.escapeHtml(err.message) + '</div>';
+    grid.innerHTML = '<div class="sh-empty">' + Prompt2siteUtils.escapeHtml(err.message) + '</div>';
   });
 })();

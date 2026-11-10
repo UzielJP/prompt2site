@@ -9,14 +9,14 @@
   var mdContent = document.getElementById('markdown-content');
   var ctaBtn = document.getElementById('cta-button');
 
-  SelfhostUtils.loadContent().then(async function (data) {
+  Prompt2siteUtils.loadContent().then(async function (data) {
     if (data.title && brand) brand.textContent = data.title;
     var items = Array.isArray(data.items) ? data.items : [];
 
     var firstImage = items.find(function (it) { return it.type === 'image' && (it.thumb || it.entry); });
     if (firstImage) {
-      var imgSrc = SelfhostUtils.escapeHtml(firstImage.thumb || firstImage.entry);
-      heroVisual.innerHTML = '<img src="' + imgSrc + '" alt="' + SelfhostUtils.escapeHtml(firstImage.name) + '">';
+      var imgSrc = Prompt2siteUtils.escapeHtml(firstImage.thumb || firstImage.entry);
+      heroVisual.innerHTML = '<img src="' + imgSrc + '" alt="' + Prompt2siteUtils.escapeHtml(firstImage.name) + '">';
       heroVisual.hidden = false;
       heroInner.classList.add('has-visual');
     }
@@ -27,14 +27,14 @@
         var res = await fetch(firstMd.entry);
         if (res.ok) {
           var txt = await res.text();
-          mdContent.innerHTML = SelfhostUtils.parseMarkdown(txt);
+          mdContent.innerHTML = Prompt2siteUtils.parseMarkdown(txt);
           mdSection.hidden = false;
         }
       } catch (_) {}
     }
 
     if (items.length === 0) {
-      grid.innerHTML = '<div class="sh-empty">Bienvenido a ' + SelfhostUtils.escapeHtml(data.title || 'este sitio') + '.</div>';
+      grid.innerHTML = '<div class="sh-empty">Bienvenido a ' + Prompt2siteUtils.escapeHtml(data.title || 'este sitio') + '.</div>';
       return;
     }
 
@@ -44,23 +44,23 @@
 
     grid.innerHTML = items.map(function (it) {
       var thumb = (it.type === 'image' && (it.thumb || it.entry))
-        ? '<img class="ld-card-thumb" src="' + SelfhostUtils.escapeHtml(it.thumb || it.entry) + '" alt="' + SelfhostUtils.escapeHtml(it.name) + '" loading="lazy">'
+        ? '<img class="ld-card-thumb" src="' + Prompt2siteUtils.escapeHtml(it.thumb || it.entry) + '" alt="' + Prompt2siteUtils.escapeHtml(it.name) + '" loading="lazy">'
         : '';
-      var desc = it.description || (it.extra && it.extra.size ? SelfhostUtils.formatBytes(it.extra.size) : 'Recurso disponible');
+      var desc = it.description || (it.extra && it.extra.size ? Prompt2siteUtils.formatBytes(it.extra.size) : 'Recurso disponible');
       var link = it.entry
-        ? '<a class="ld-card-link" href="' + SelfhostUtils.escapeHtml(it.entry) + '" target="_blank" rel="noopener">Abrir recurso →</a>'
+        ? '<a class="ld-card-link" href="' + Prompt2siteUtils.escapeHtml(it.entry) + '" target="_blank" rel="noopener">Abrir recurso →</a>'
         : '';
 
       return '<article class="ld-card">' +
         '<div>' +
           thumb +
-          '<h3 class="ld-card-title">' + SelfhostUtils.escapeHtml(it.name) + '</h3>' +
-          '<p class="ld-card-desc">' + SelfhostUtils.escapeHtml(desc) + '</p>' +
+          '<h3 class="ld-card-title">' + Prompt2siteUtils.escapeHtml(it.name) + '</h3>' +
+          '<p class="ld-card-desc">' + Prompt2siteUtils.escapeHtml(desc) + '</p>' +
         '</div>' +
         link +
       '</article>';
     }).join('');
   }).catch(function (err) {
-    grid.innerHTML = '<div class="sh-empty">' + SelfhostUtils.escapeHtml(err.message) + '</div>';
+    grid.innerHTML = '<div class="sh-empty">' + Prompt2siteUtils.escapeHtml(err.message) + '</div>';
   });
 })();

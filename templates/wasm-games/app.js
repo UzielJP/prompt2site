@@ -26,19 +26,19 @@
 
     grid.innerHTML = games.map(function (g, idx) {
       var thumbHtml = g.thumb
-        ? '<img src="' + SelfhostUtils.escapeHtml(g.thumb) + '" alt="' + SelfhostUtils.escapeHtml(g.name) + '" loading="lazy">'
+        ? '<img src="' + Prompt2siteUtils.escapeHtml(g.thumb) + '" alt="' + Prompt2siteUtils.escapeHtml(g.name) + '" loading="lazy">'
         : GAMEPAD_SVG;
       var desc = g.description || 'Demo interactiva WebAssembly';
 
       return '<article class="wg-card">' +
         '<div class="wg-thumb">' + thumbHtml + '</div>' +
         '<div class="wg-card-body">' +
-          '<h3 class="wg-card-title">' + SelfhostUtils.escapeHtml(g.name) + '</h3>' +
-          '<p class="wg-card-desc">' + SelfhostUtils.escapeHtml(desc) + '</p>' +
+          '<h3 class="wg-card-title">' + Prompt2siteUtils.escapeHtml(g.name) + '</h3>' +
+          '<p class="wg-card-desc">' + Prompt2siteUtils.escapeHtml(desc) + '</p>' +
         '</div>' +
         '<div class="wg-card-footer">' +
           '<button type="button" class="wg-btn wg-btn-play" data-play="' + idx + '">▶ Jugar</button>' +
-          (g.entry ? '<a class="wg-btn" href="' + SelfhostUtils.escapeHtml(g.entry) + '" target="_blank" rel="noopener" aria-label="Abrir ' + SelfhostUtils.escapeHtml(g.name) + ' en nueva pestaña">↗</a>' : '') +
+          (g.entry ? '<a class="wg-btn" href="' + Prompt2siteUtils.escapeHtml(g.entry) + '" target="_blank" rel="noopener" aria-label="Abrir ' + Prompt2siteUtils.escapeHtml(g.name) + ' en nueva pestaña">↗</a>' : '') +
         '</div>' +
       '</article>';
     }).join('');
@@ -61,30 +61,30 @@
     playerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
     if (targetUrl.toLowerCase().endsWith('.html')) {
-      playerStage.innerHTML = '<iframe src="' + SelfhostUtils.escapeHtml(targetUrl) + '" title="' + SelfhostUtils.escapeHtml(game.name) + '" allow="autoplay; fullscreen; gamepad"></iframe>';
+      playerStage.innerHTML = '<iframe src="' + Prompt2siteUtils.escapeHtml(targetUrl) + '" title="' + Prompt2siteUtils.escapeHtml(game.name) + '" allow="autoplay; fullscreen; gamepad"></iframe>';
       return;
     }
 
     // Si el entry es directamente un .wasm, verificamos y compilamos el módulo WebAssembly.
     if (entry.toLowerCase().endsWith('.wasm') && typeof WebAssembly !== 'undefined') {
-      playerStage.innerHTML = '<div class="wg-wasm-status">Cargando módulo WebAssembly ' + SelfhostUtils.escapeHtml(entry) + '...</div>';
+      playerStage.innerHTML = '<div class="wg-wasm-status">Cargando módulo WebAssembly ' + Prompt2siteUtils.escapeHtml(entry) + '...</div>';
       try {
         var res = await fetch(entry);
         var buf = await res.arrayBuffer();
         var mod = await WebAssembly.compile(buf);
         var exportsList = WebAssembly.Module.exports(mod).map(function (e) { return e.name + ' (' + e.kind + ')'; });
         playerStage.innerHTML = '<div class="wg-wasm-status">' +
-          '<p>✅ Módulo <strong>' + SelfhostUtils.escapeHtml(game.name) + '</strong> compilado correctamente (' + SelfhostUtils.formatBytes(buf.byteLength) + ').</p>' +
-          '<p style="margin-top:0.5rem;color:#94a3b8">Exports detectados: ' + SelfhostUtils.escapeHtml(exportsList.join(', ') || 'ninguno') + '</p>' +
-          '<p style="margin-top:1rem"><a class="wg-btn wg-btn-play" href="' + SelfhostUtils.escapeHtml(entry) + '" download>Descargar binario .wasm</a></p>' +
+          '<p>✅ Módulo <strong>' + Prompt2siteUtils.escapeHtml(game.name) + '</strong> compilado correctamente (' + Prompt2siteUtils.formatBytes(buf.byteLength) + ').</p>' +
+          '<p style="margin-top:0.5rem;color:#94a3b8">Exports detectados: ' + Prompt2siteUtils.escapeHtml(exportsList.join(', ') || 'ninguno') + '</p>' +
+          '<p style="margin-top:1rem"><a class="wg-btn wg-btn-play" href="' + Prompt2siteUtils.escapeHtml(entry) + '" download>Descargar binario .wasm</a></p>' +
         '</div>';
       } catch (err) {
-        playerStage.innerHTML = '<div class="wg-wasm-status">Error al inicializar WASM: ' + SelfhostUtils.escapeHtml(err.message) + '</div>';
+        playerStage.innerHTML = '<div class="wg-wasm-status">Error al inicializar WASM: ' + Prompt2siteUtils.escapeHtml(err.message) + '</div>';
       }
       return;
     }
 
-    playerStage.innerHTML = '<iframe src="' + SelfhostUtils.escapeHtml(entry) + '" title="' + SelfhostUtils.escapeHtml(game.name) + '"></iframe>';
+    playerStage.innerHTML = '<iframe src="' + Prompt2siteUtils.escapeHtml(entry) + '" title="' + Prompt2siteUtils.escapeHtml(game.name) + '"></iframe>';
   }
 
   document.getElementById('player-close').addEventListener('click', function () {
@@ -98,10 +98,10 @@
     }
   });
 
-  SelfhostUtils.loadContent().then(function (data) {
+  Prompt2siteUtils.loadContent().then(function (data) {
     games = Array.isArray(data.items) ? data.items : [];
     render();
   }).catch(function (err) {
-    grid.innerHTML = '<div class="sh-empty">' + SelfhostUtils.escapeHtml(err.message) + '</div>';
+    grid.innerHTML = '<div class="sh-empty">' + Prompt2siteUtils.escapeHtml(err.message) + '</div>';
   });
 })();

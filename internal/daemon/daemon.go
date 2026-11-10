@@ -1,4 +1,4 @@
-// Package daemon implementa el proceso de larga vida de selfhost: una API
+// Package daemon implementa el proceso de larga vida de prompt2site: una API
 // HTTP local solo en 127.0.0.1 con token aleatorio, el ciclo de vida de los
 // sitios (servidor + túnel + supervisor), la reconciliación al arrancar y el
 // cierre limpio de los árboles de procesos.
@@ -18,10 +18,10 @@ import (
 	"sync"
 	"time"
 
-	"selfhost/internal/server"
-	"selfhost/internal/state"
-	"selfhost/internal/supervisor"
-	"selfhost/internal/tunnel"
+	"prompt2site/internal/server"
+	"prompt2site/internal/state"
+	"prompt2site/internal/supervisor"
+	"prompt2site/internal/tunnel"
 )
 
 // Options configura el demonio (tests inyectan fábricas falsas).
@@ -467,7 +467,7 @@ func (d *Daemon) currentSite(name string) state.Site {
 }
 
 func loadSiteConfig(siteDir string) (server.SiteConfig, error) {
-	p := filepath.Join(siteDir, ".selfhost.json")
+	p := filepath.Join(siteDir, ".prompt2site.json")
 	if _, err := os.Stat(p); err != nil {
 		if os.IsNotExist(err) {
 			return server.SiteConfig{}, nil
@@ -551,7 +551,7 @@ func (info *daemonInfo) alive() bool {
 	if err != nil {
 		return false
 	}
-	req.Header.Set("X-Selfhost-Token", info.Token)
+	req.Header.Set("X-Prompt2site-Token", info.Token)
 	resp, err := client.Do(req)
 	if err != nil {
 		return false

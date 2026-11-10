@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"selfhost/internal/daemon"
-	"selfhost/internal/tunnel"
+	"prompt2site/internal/daemon"
+	"prompt2site/internal/tunnel"
 )
 
 // newProject crea <dir>/proyecto/site con un index.html.
@@ -29,7 +29,7 @@ func newProject(t *testing.T) string {
 
 func runCLI(t *testing.T, stateDir string, args ...string) (int, string, string) {
 	t.Helper()
-	t.Setenv("SELFHOST_DIR", stateDir)
+	t.Setenv("PROMPT2SITE_DIR", stateDir)
 	var out, errB bytes.Buffer
 	code := Run(args, &out, &errB)
 	return code, out.String(), errB.String()
@@ -162,7 +162,7 @@ func (f *cliFakeTunnel) Run(ctx context.Context, port int, events chan<- tunnel.
 func startCLITestDaemon(t *testing.T) string {
 	t.Helper()
 	stateDir := t.TempDir()
-	t.Setenv("SELFHOST_DIR", stateDir)
+	t.Setenv("PROMPT2SITE_DIR", stateDir)
 	d, err := daemon.New(daemon.Options{
 		TunnelFactory: func(mode string) (tunnel.Tunnel, error) { return &cliFakeTunnel{mode: mode}, nil },
 		ProbePublic:   func(ctx context.Context, url string) bool { return url == "http://public.test" },

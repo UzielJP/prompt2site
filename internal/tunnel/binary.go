@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"selfhost/internal/state"
+	"prompt2site/internal/state"
 )
 
 // ReleasesAPIURL es la API de releases de cloudflared (variable para tests).
@@ -114,7 +114,7 @@ func downloadOfficial(cacheDir string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	req.Header.Set("User-Agent", "selfhost")
+	req.Header.Set("User-Agent", "prompt2site")
 	req.Header.Set("Accept", "application/vnd.github+json")
 	resp, err := client.Do(req)
 	if err != nil {

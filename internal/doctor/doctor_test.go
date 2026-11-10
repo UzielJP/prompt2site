@@ -9,11 +9,11 @@ import (
 	"os/exec"
 	"testing"
 
-	"selfhost/internal/tunnel"
+	"prompt2site/internal/tunnel"
 )
 
 func TestRunChecks(t *testing.T) {
-	t.Setenv("SELFHOST_DIR", t.TempDir())
+	t.Setenv("PROMPT2SITE_DIR", t.TempDir())
 	checks := Run()
 	if len(checks) < 4 {
 		t.Fatalf("checks = %d, esperaba al menos 4", len(checks))
@@ -36,7 +36,7 @@ func TestFixDownloads(t *testing.T) {
 	if _, err := exec.LookPath("cloudflared"); err == nil {
 		t.Skip("cloudflared ya instalado en el PATH")
 	}
-	t.Setenv("SELFHOST_DIR", t.TempDir())
+	t.Setenv("PROMPT2SITE_DIR", t.TempDir())
 
 	asset, err := tunnel.AssetName()
 	if err != nil {

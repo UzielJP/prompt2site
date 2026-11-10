@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 )
 
-const unit = "selfhost.service"
+const unit = "prompt2site.service"
 
 type linuxManager struct{}
 
@@ -29,7 +29,7 @@ func (linuxManager) Install(exePath string) error {
 		return err
 	}
 	content := fmt.Sprintf(`[Unit]
-Description=selfhost daemon
+Description=prompt2site daemon
 
 [Service]
 ExecStart=%s daemon
@@ -43,7 +43,7 @@ WantedBy=default.target
 	}
 	for _, args := range [][]string{
 		{"systemctl", "--user", "daemon-reload"},
-		{"systemctl", "--user", "enable", "--now", "selfhost"},
+		{"systemctl", "--user", "enable", "--now", "prompt2site"},
 	} {
 		if out, err := exec.Command(args[0], args[1:]...).CombinedOutput(); err != nil {
 			return fmt.Errorf("systemctl: %v (%s)", err, out)
@@ -53,7 +53,7 @@ WantedBy=default.target
 }
 
 func (linuxManager) Remove() error {
-	exec.Command("systemctl", "--user", "disable", "--now", "selfhost").Run()
+	exec.Command("systemctl", "--user", "disable", "--now", "prompt2site").Run()
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return err
@@ -64,6 +64,6 @@ func (linuxManager) Remove() error {
 }
 
 func (linuxManager) Status() (bool, error) {
-	err := exec.Command("systemctl", "--user", "is-active", "--quiet", "selfhost").Run()
+	err := exec.Command("systemctl", "--user", "is-active", "--quiet", "prompt2site").Run()
 	return err == nil, nil
 }

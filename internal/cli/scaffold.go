@@ -4,10 +4,10 @@ import (
 	"flag"
 	"fmt"
 
-	"selfhost/internal/scaffold"
+	"prompt2site/internal/scaffold"
 )
 
-// cmdScaffold implementa `selfhost scaffold <carpeta> [--template T] [--force] [--json]`.
+// cmdScaffold implementa `prompt2site scaffold <carpeta> [--template T] [--force] [--json]`.
 func (c *ctx) cmdScaffold(args []string) int {
 	var (
 		tmpl        string
@@ -26,7 +26,7 @@ func (c *ctx) cmdScaffold(args []string) int {
 		return ExitError
 	}
 	if fs.NArg() != 1 {
-		fmt.Fprintln(c.errOut, "selfhost scaffold: se espera exactamente una carpeta")
+		fmt.Fprintln(c.errOut, "prompt2site scaffold: se espera exactamente una carpeta")
 		return ExitError
 	}
 
@@ -38,13 +38,13 @@ func (c *ctx) cmdScaffold(args []string) int {
 		Force:       force,
 	})
 	if err != nil {
-		fmt.Fprintf(c.errOut, "selfhost scaffold: %v\n", err)
+		fmt.Fprintf(c.errOut, "prompt2site scaffold: %v\n", err)
 		return ExitError
 	}
 
 	if c.json {
 		if err := c.outputJSON(res); err != nil {
-			fmt.Fprintf(c.errOut, "selfhost scaffold: %v\n", err)
+			fmt.Fprintf(c.errOut, "prompt2site scaffold: %v\n", err)
 			return ExitError
 		}
 		return ExitOK

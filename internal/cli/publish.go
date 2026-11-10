@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"selfhost/internal/release"
-	"selfhost/internal/server"
-	"selfhost/internal/state"
+	"prompt2site/internal/release"
+	"prompt2site/internal/server"
+	"prompt2site/internal/state"
 )
 
 type publishOpts struct {
@@ -26,7 +26,7 @@ type publishOpts struct {
 	fallback     string
 }
 
-// cmdPublish implementa `selfhost publish`.
+// cmdPublish implementa `prompt2site publish`.
 func (c *ctx) cmdPublish(args []string) int {
 	opts := publishOpts{mode: "quick"}
 	fs := c.newFlagSet("publish")
@@ -46,28 +46,28 @@ func (c *ctx) cmdPublish(args []string) int {
 		return ExitError
 	}
 	if fs.NArg() != 1 {
-		fmt.Fprintln(c.errOut, "selfhost publish: se espera exactamente una carpeta")
+		fmt.Fprintln(c.errOut, "prompt2site publish: se espera exactamente una carpeta")
 		return ExitError
 	}
 	switch opts.mode {
 	case "quick", "named", "ssh":
 	default:
-		fmt.Fprintf(c.errOut, "selfhost publish: modo inválido %q (quick, named o ssh)\n", opts.mode)
+		fmt.Fprintf(c.errOut, "prompt2site publish: modo inválido %q (quick, named o ssh)\n", opts.mode)
 		return ExitError
 	}
 	if opts.mode == "named" {
 		// El mapeo hostname -> servicio se configura en el panel con un
 		// puerto fijo (PLAN.md, sección 3).
 		if opts.port == 0 {
-			fmt.Fprintln(c.errOut, "selfhost publish: el modo named requiere un puerto fijo (--port)")
+			fmt.Fprintln(c.errOut, "prompt2site publish: el modo named requiere un puerto fijo (--port)")
 			return ExitError
 		}
 		if opts.publicURL == "" {
-			fmt.Fprintln(c.errOut, "selfhost publish: el modo named requiere --public-url (ver docs/NAMED-TUNNEL.md)")
+			fmt.Fprintln(c.errOut, "prompt2site publish: el modo named requiere --public-url (ver docs/NAMED-TUNNEL.md)")
 			return ExitError
 		}
 		if opts.tunnelToken == "" {
-			fmt.Fprintln(c.errOut, "selfhost publish: el modo named requiere --tunnel-token (ver docs/NAMED-TUNNEL.md)")
+			fmt.Fprintln(c.errOut, "prompt2site publish: el modo named requiere --tunnel-token (ver docs/NAMED-TUNNEL.md)")
 			return ExitError
 		}
 	}
@@ -76,7 +76,7 @@ func (c *ctx) cmdPublish(args []string) int {
 		switch m {
 		case "quick", "named", "ssh":
 		default:
-			fmt.Fprintf(c.errOut, "selfhost publish: modo de respaldo inválido %q\n", m)
+			fmt.Fprintf(c.errOut, "prompt2site publish: modo de respaldo inválido %q\n", m)
 			return ExitError
 		}
 	}
@@ -84,16 +84,16 @@ func (c *ctx) cmdPublish(args []string) int {
 	folder := fs.Arg(0)
 	abs, err := filepath.Abs(folder)
 	if err != nil {
-		fmt.Fprintf(c.errOut, "selfhost publish: %v\n", err)
+		fmt.Fprintf(c.errOut, "prompt2site publish: %v\n", err)
 		return ExitError
 	}
 	siteDir := filepath.Join(abs, "site")
 	if fi, err := os.Stat(siteDir); err != nil || !fi.IsDir() {
-		fmt.Fprintf(c.errOut, "selfhost publish: no existe %s (el agente debe generar el sitio en <carpeta>/site/)\n", siteDir)
+		fmt.Fprintf(c.errOut, "prompt2site publish: no existe %s (el agente debe generar el sitio en <carpeta>/site/)\n", siteDir)
 		return ExitError
 	}
 	if _, err := loadSiteConfig(siteDir); err != nil {
-		fmt.Fprintf(c.errOut, "selfhost publish: %v\n", err)
+		fmt.Fprintf(c.errOut, "prompt2site publish: %v\n", err)
 		return ExitError
 	}
 
@@ -103,11 +103,11 @@ func (c *ctx) cmdPublish(args []string) int {
 	}
 	releasesDir, err := state.ReleasesDir(name)
 	if err != nil {
-		fmt.Fprintf(c.errOut, "selfhost publish: %v\n", err)
+		fmt.Fprintf(c.errOut, "prompt2site publish: %v\n", err)
 		return ExitError
 	}
 	if err := state.Ensure(filepath.Dir(releasesDir)); err != nil {
-		fmt.Fprintf(c.errOut, "selfhost publish: %v\n", err)
+		fmt.Fprintf(c.errOut, "prompt2site publish: %v\n", err)
 		return ExitError
 	}
 
@@ -122,19 +122,19 @@ func (c *ctx) cmdPublish(args []string) int {
 			c.printSecrets(se)
 			return ExitError
 		}
-		fmt.Fprintf(c.errOut, "selfhost publish: %v\n", err)
+		fmt.Fprintf(c.errOut, "prompt2site publish: %v\n", err)
 		return ExitError
 	}
 
 	if !opts.yes {
 		c.printPublishSummary(sum, opts)
-		fmt.Fprintln(c.errOut, "selfhost publish: sin --yes solo se muestra el resumen (código de salida 2).")
+		fmt.Fprintln(c.errOut, "prompt2site publish: sin --yes solo se muestra el resumen (código de salida 2).")
 		return ExitNeedConfirm
 	}
 
 	client, err := c.ensureDaemon()
 	if err != nil {
-		fmt.Fprintf(c.errOut, "selfhost publish: %v\n", err)
+		fmt.Fprintf(c.errOut, "prompt2site publish: %v\n", err)
 		return ExitError
 	}
 	req := map[string]any{
@@ -151,7 +151,7 @@ func (c *ctx) cmdPublish(args []string) int {
 	}
 	var resp publishResp
 	if _, err := client.do(http.MethodPost, "/publish", req, &resp); err != nil {
-		fmt.Fprintf(c.errOut, "selfhost publish: %v\n", err)
+		fmt.Fprintf(c.errOut, "prompt2site publish: %v\n", err)
 		return ExitError
 	}
 
@@ -171,7 +171,7 @@ func (c *ctx) cmdPublish(args []string) int {
 	if publicURL != "" {
 		fmt.Fprintf(c.out, "Público: %s\n", publicURL)
 	} else {
-		fmt.Fprintln(c.out, "El túnel todavía no tiene URL; mirá `selfhost status`.")
+		fmt.Fprintln(c.out, "El túnel todavía no tiene URL; mirá `prompt2site status`.")
 	}
 	if resp.Mode == "quick" {
 		fmt.Fprintln(c.errOut, "Aviso: el modo quick usa una URL temporal de Cloudflare, pensada solo para pruebas.")
@@ -179,9 +179,9 @@ func (c *ctx) cmdPublish(args []string) int {
 	return ExitOK
 }
 
-// loadSiteConfig lee .selfhost.json si existe (validación estricta).
+// loadSiteConfig lee .prompt2site.json si existe (validación estricta).
 func loadSiteConfig(siteDir string) (server.SiteConfig, error) {
-	p := filepath.Join(siteDir, ".selfhost.json")
+	p := filepath.Join(siteDir, ".prompt2site.json")
 	if _, err := os.Stat(p); err != nil {
 		if os.IsNotExist(err) {
 			return server.SiteConfig{}, nil
@@ -197,7 +197,7 @@ func (c *ctx) printSecrets(se *release.SecretsError) {
 		c.outputJSON(map[string]any{"error": "secretos encontrados", "findings": se.Findings})
 		return
 	}
-	fmt.Fprintf(c.errOut, "selfhost publish: el escáner de secretos bloqueó la publicación (%d hallazgos):\n", len(se.Findings))
+	fmt.Fprintf(c.errOut, "prompt2site publish: el escáner de secretos bloqueó la publicación (%d hallazgos):\n", len(se.Findings))
 	for _, f := range se.Findings {
 		fmt.Fprintf(c.errOut, "  - %s:%d (%s): %s\n", f.File, f.Line, f.Pattern, f.Snippet)
 	}

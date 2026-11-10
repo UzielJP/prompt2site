@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"selfhost/internal/state"
+	"prompt2site/internal/state"
 )
 
 // daemonInfo replica el contenido de <estado>/daemon.json.
@@ -51,7 +51,7 @@ func (c *daemonClient) do(method, path string, req, resp any) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	hr.Header.Set("X-Selfhost-Token", c.token)
+	hr.Header.Set("X-Prompt2site-Token", c.token)
 	if req != nil {
 		hr.Header.Set("Content-Type", "application/json")
 	}
@@ -131,7 +131,7 @@ func (c *ctx) ensureDaemon() (*daemonClient, error) {
 			return newDaemonClient(info), nil
 		}
 		if time.Now().After(deadline) {
-			return nil, fmt.Errorf("el demonio no arrancó (probá `selfhost daemon` en una terminal)")
+			return nil, fmt.Errorf("el demonio no arrancó (probá `prompt2site daemon` en una terminal)")
 		}
 		time.Sleep(100 * time.Millisecond)
 	}

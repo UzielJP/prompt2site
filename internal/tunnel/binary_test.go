@@ -57,7 +57,7 @@ func skipIfCloudflaredInPATH(t *testing.T) {
 
 func TestDownloadVerified(t *testing.T) {
 	skipIfCloudflaredInPATH(t)
-	t.Setenv("SELFHOST_DIR", t.TempDir())
+	t.Setenv("PROMPT2SITE_DIR", t.TempDir())
 	asset, err := AssetName()
 	if err != nil {
 		t.Skipf("plataforma sin asset: %v", err)
@@ -93,7 +93,7 @@ func TestDownloadVerified(t *testing.T) {
 func TestDownloadChecksumMismatch(t *testing.T) {
 	skipIfCloudflaredInPATH(t)
 	stateDir := t.TempDir()
-	t.Setenv("SELFHOST_DIR", stateDir)
+	t.Setenv("PROMPT2SITE_DIR", stateDir)
 	srv, _ := fakeReleaseServer(t, []byte("contenido corrupto"), strings.Repeat("a", 64))
 	overrideReleasesAPI(t, srv.URL+"/releases/latest")
 

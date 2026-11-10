@@ -21,7 +21,7 @@ const defaultMaxConns = 128
 type Options struct {
 	Root       string     // directorio de la release a servir
 	Addr       string     // solo loopback, formato host:puerto
-	SiteConfig SiteConfig // .selfhost.json ya parseado (cero si no existe)
+	SiteConfig SiteConfig // .prompt2site.json ya parseado (cero si no existe)
 	MaxConns   int        // 0 => defaultMaxConns
 
 	ReadHeaderTimeout time.Duration // 0 => 5 s
@@ -145,7 +145,7 @@ func (h *staticHandler) servePath(w http.ResponseWriter, r *http.Request) {
 
 	// Anti traversal y dotfiles: se inspeccionan los segmentos ya
 	// decodificados (net/http decodifica %2e%2e -> ..). Nunca se sirven
-	// archivos ocultos, lo que también excluye .selfhost.json.
+	// archivos ocultos, lo que también excluye .prompt2site.json.
 	if strings.ContainsRune(upath, 0) || strings.Contains(upath, "\\") {
 		h.notFound(w)
 		return

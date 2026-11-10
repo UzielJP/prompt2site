@@ -24,11 +24,11 @@ func TestQuickURLRegex(t *testing.T) {
 // TestFakeCloudflared es el cloudflared/ssh simulado: imprime una URL y
 // queda vivo hasta que lo maten. Se ejecuta como proceso hijo de los tests.
 func TestFakeCloudflared(t *testing.T) {
-	if os.Getenv("SELFHOST_FAKE_CLOUDFLARED") != "1" {
+	if os.Getenv("PROMPT2SITE_FAKE_CLOUDFLARED") != "1" {
 		t.Skip("helper de tests")
 	}
 	// Canal lateral para que los tests inspeccionen los argumentos del hijo.
-	if f := os.Getenv("SELFHOST_FAKE_ARGS_FILE"); f != "" {
+	if f := os.Getenv("PROMPT2SITE_FAKE_ARGS_FILE"); f != "" {
 		os.WriteFile(f, []byte(strings.Join(os.Args, "\n")), 0o644)
 	}
 	protocol := ""
@@ -37,7 +37,7 @@ func TestFakeCloudflared(t *testing.T) {
 			protocol = os.Args[i+1]
 		}
 	}
-	switch os.Getenv("SELFHOST_FAKE_MODE") {
+	switch os.Getenv("PROMPT2SITE_FAKE_MODE") {
 	case "exit-on-quic":
 		if protocol == "quic" {
 			os.Exit(1)
@@ -47,14 +47,14 @@ func TestFakeCloudflared(t *testing.T) {
 	case "named":
 		select {} // el named no imprime URL (es fija)
 	case "ssh":
-		fmt.Println(os.Getenv("SELFHOST_FAKE_URL"))
-		if u2 := os.Getenv("SELFHOST_FAKE_URL2"); u2 != "" {
+		fmt.Println(os.Getenv("PROMPT2SITE_FAKE_URL"))
+		if u2 := os.Getenv("PROMPT2SITE_FAKE_URL2"); u2 != "" {
 			time.Sleep(300 * time.Millisecond)
 			fmt.Println(u2)
 		}
 		select {}
 	}
-	fmt.Printf("Your quick Tunnel has been created! Visit it at: %s\n", os.Getenv("SELFHOST_FAKE_URL"))
+	fmt.Printf("Your quick Tunnel has been created! Visit it at: %s\n", os.Getenv("PROMPT2SITE_FAKE_URL"))
 	select {}
 }
 
@@ -66,9 +66,9 @@ func newFakeQuick(t *testing.T, mode string) (*Quick, *httptest.Server, chan Eve
 		w.Write([]byte("ok"))
 	}))
 	t.Cleanup(srv.Close)
-	t.Setenv("SELFHOST_FAKE_CLOUDFLARED", "1")
-	t.Setenv("SELFHOST_FAKE_MODE", mode)
-	t.Setenv("SELFHOST_FAKE_URL", srv.URL)
+	t.Setenv("PROMPT2SITE_FAKE_CLOUDFLARED", "1")
+	t.Setenv("PROMPT2SITE_FAKE_MODE", mode)
+	t.Setenv("PROMPT2SITE_FAKE_URL", srv.URL)
 	return &Quick{
 		Binary:     os.Args[0],
 		PrefixArgs: []string{"-test.run=TestFakeCloudflared"},
