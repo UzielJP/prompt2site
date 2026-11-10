@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Presentación</title>
+  <link rel="stylesheet" href="./reset.css">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="ld-nav">
+    <div class="sh-container ld-nav-inner">
+      <span id="nav-brand" class="ld-brand">Sitio</span>
+      <div class="ld-nav-actions">
+        <a href="#features" class="ld-nav-link">Contenido</a>
+        <button id="theme-toggle" class="sh-theme-btn" type="button" aria-label="Cambiar tema">🌙 Oscuro</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="ld-main">
+    <section class="ld-hero">
+      <div class="sh-container ld-hero-inner">
+        <div class="ld-hero-copy">
+          <span class="ld-pill">Bienvenido</span>
+          <h1 id="site-title" class="ld-title">Título del Sitio</h1>
+          <p id="site-description" class="ld-description"></p>
+          <div class="ld-hero-actions">
+            <a id="hero-cta" href="#features" class="ld-btn ld-btn-primary">Explorar contenido</a>
+          </div>
+        </div>
+        <div id="hero-visual" class="ld-hero-visual" hidden></div>
+      </div>
+    </section>
+
+    <section id="features" class="sh-container ld-features" aria-label="Características y recursos">
+      <div id="features-grid" class="ld-grid"></div>
+    </section>
+
+    <section id="markdown-section" class="sh-container ld-doc-section" hidden>
+      <div id="markdown-content" class="ld-doc-card"></div>
+    </section>
+
+    <section class="sh-container ld-cta-banner" aria-label="Llamada a la acción">
+      <div class="ld-cta-box">
+        <h2 id="cta-title">¿Listo para explorar más?</h2>
+        <p id="cta-text">Accedé a todos los recursos publicados en esta página.</p>
+        <a id="cta-button" href="#features" class="ld-btn ld-btn-primary">Ver recursos</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ld-footer">
+    <div class="sh-container">
+      <p>Publicado con <strong>selfhost</strong></p>
+    </div>
+  </footer>
+
+  <script src="./utils.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

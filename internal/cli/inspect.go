@@ -1,0 +1,59 @@
+package cli
+
+import (
+	"flag"
+	"fmt"
+
+	"selfhost/internal/inspect"
+)
+
+// cmdInspect implementa `selfhost inspect <carpeta> [--json]`.
+func (c *ctx) cmdInspect(args []string) int {
+	fs := c.newFlagSet("inspect")
+	if err := fs.Parse(reorderArgs(fs, args)); err != nil {
+		if err == flag.ErrHelp {
+			return ExitOK
+		}
+		return ExitError
+	}
+	if fs.NArg() != 1 {
+		fmt.Fprintln(c.errOut, "selfhost inspect: se espera exactamente una carpeta")
+		return ExitError
+	}
+
+	dir := fs.Arg(0)
+	res, err := inspect.Inspect(dir)
+	if err != nil {
+		fmt.Fprintf(c.errOut, "selfhost inspect: %v\n", err)
+		return ExitError
+	}
+
+	if c.json {
+		if err := c.outputJSON(res); err != nil {
+			fmt.Fprintf(c.errOut, "selfhost inspect: %v\n", err)
+			return ExitError
+		}
+		return ExitOK
+	}
+
+	fmt.Fprintf(c.out, "Template sugerido: %s (confianza: %s)\n", res.SuggestedTemplate, res.Confidence)
+	fmt.Fprintf(c.out, "Archivos: %d (%d bytes)\n", res.FileCount, res.TotalBytes)
+	if len(res.Items) > 0 {
+		fmt.Fprintln(c.out, "Elementos principales:")
+		limit := len(res.Items)
+		if limit > 10 {
+			limit = 10
+		}
+		for i := 0; i < limit; i++ {
+			it := res.Items[i]
+			fmt.Fprintf(c.out, "  - [%s] %s (%s, %d bytes)\n", it.Type, it.RelPath, it.Name, it.Size)
+		}
+		if len(res.Items) > limit {
+			fmt.Fprintf(c.out, "  ... y %d más\n", len(res.Items)-limit)
+		}
+	}
+	for _, w := range res.Warnings {
+		fmt.Fprintf(c.out, "Aviso: %s\n", w)
+	}
+	return ExitOK
+}

@@ -23,22 +23,27 @@ selfhost doctor --json
 
 ---
 
-## 2. Inspeccionar la carpeta y crear el sitio
+## 2. Inspeccionar la carpeta y crear el sitio con templates
 
-1. **Leé y entendé el contenido:**
-   Examiná la estructura de la carpeta del usuario. Identificá textos, imágenes, PDFs, audios, juegos o documentos.
-2. **Ubicación obligatoria:**
-   Generá todos los archivos web **exclusivamente dentro de `<carpeta>/site/`**.
-   > **REGLA CRÍTICA:** Nunca modifiques, renombres ni borres los archivos originales del usuario fuera de `site/`. Si necesitás assets, copialos dentro de `site/`.
-3. **Simplicidad ante todo:**
-   - Preferí HTML5 semántico, CSS moderno y JavaScript plano sin paso de compilación (`build`), a menos que el usuario lo solicite expresamente o se trate de un framework ya presente.
-   - Usá **rutas relativas** en enlaces y recursos (`./style.css`, `assets/logo.png`) para asegurar compatibilidad.
-   - Diseñá con enfoque móvil primero (*mobile-friendly* y responsivo).
+> **REGLA IMPERATIVA:** Si hay un template disponible que cubra el caso (`wasm-games`, `photo-wall`, `docs`, `landing`, `file-gallery`), **usá el template con `selfhost scaffold`**. **NO inventes HTML libre** salvo que el usuario pida explícitamente algo que ningún template cubre.
+
+1. **Inspeccioná la carpeta con `selfhost inspect`:**
+   ```bash
+   selfhost inspect <carpeta> --json
+   ```
+   Mostrale al usuario: *"Detecté N archivos, sugiero el template X. ¿Procedo?"*
+2. **Generá `site/` con `selfhost scaffold`:**
+   ```bash
+   selfhost scaffold <carpeta> [--template X] [--force] --json
+   ```
+   > **REGLA CRÍTICA:** Nunca modifiques, renombres ni borres los archivos originales del usuario fuera de `site/`.
+3. **Personalizá `site/content.json` si el usuario lo pidió:**
+   Ajustá `title`, `description`, `theme` (`"dark"`, `"light"`, `"auto"`) o las descripciones de `items` en `site/content.json` sin inventar HTML nuevo.
 4. **Seguridad y privacidad:**
    - **NUNCA** coloques claves de API, contraseñas, tokens ni archivos `.env` dentro de `site/`.
    - `selfhost` cuenta con un escáner estricto de secretos: si encuentra un patrón de clave privada o token, **bloqueará** la publicación.
 5. **Configuración opcional (`site/.selfhost.json`):**
-   Si el sitio lo requiere, podés crear `site/.selfhost.json`:
+   `selfhost scaffold` ya genera `site/.selfhost.json` automáticamente (incluyendo cabeceras COOP/COEP para `wasm-games`). Si necesitás ajustarlo manualmente:
    - Para Single Page Applications (SPA):
      ```json
      {

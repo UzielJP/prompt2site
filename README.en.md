@@ -69,6 +69,45 @@ The agent will place files in `<folder>/site/`, show you a preview of files to b
 
 ---
 
+## 🎨 Site Generation with Built-in Templates
+
+You can generate a complete website from any folder of files without writing HTML or needing an AI agent:
+
+```bash
+# 1. Inspect a folder and see the recommended template
+selfhost inspect ./my-folder
+
+# 2. Generate ./my-folder/site/ using the suggested template
+selfhost scaffold ./my-folder
+
+# 3. Preview and publish
+selfhost publish ./my-folder --name my-site
+selfhost publish ./my-folder --name my-site --yes
+```
+
+`selfhost` ships with **5 embedded templates** (`wasm-games`, `photo-wall`, `docs`, `landing`, `file-gallery`) powered by a unified `site/content.json` contract. See [docs/TEMPLATES.md](docs/TEMPLATES.md) for details.
+
+---
+
+## 🤖 MCP Integration (Model Context Protocol)
+
+`selfhost` includes a built-in stdio MCP server (`selfhost mcp-serve`) speaking JSON-RPC 2.0, exposing `inspect_directory`, `list_templates`, `scaffold_site`, `publish_site`, `site_status`, and `stop_site`.
+
+Example configuration for Claude Desktop or Cursor:
+```json
+{
+  "mcpServers": {
+    "selfhost": {
+      "command": "selfhost",
+      "args": ["mcp-serve"]
+    }
+  }
+}
+```
+See [docs/MCP.md](docs/MCP.md) for full documentation.
+
+---
+
 ## 🌐 Tunnel Modes
 
 - **`quick` (default):** Uses free Cloudflare Quick Tunnels (`*.trycloudflare.com`). **The URL is temporary and intended exclusively for testing, quick sharing, and development.** No registration or Cloudflare account required.
@@ -101,13 +140,16 @@ This software is provided under the **GNU Affero General Public License v3.0 (AG
 
 | Command | Description |
 |---|---|
+| `selfhost inspect <folder> [--json]` | Inspects a folder, classifies files, and suggests the best template. |
+| `selfhost scaffold <folder> [--template T] [--force]` | Generates `<folder>/site/` using an embedded template and validates paths. |
 | `selfhost publish <folder>` | Creates release, scans for secrets, and serves/exposes the site (requires `--yes`). |
 | `selfhost status [--json]` | Displays status, active URLs, and health metrics for all sites. |
 | `selfhost logs <site>` | Shows recent health, supervisor, and connection events. |
 | `selfhost stop <site> \| --all` | Stops and unpublishes one or all sites. |
 | `selfhost autostart on\|off` | Configures the daemon to launch on user login. |
 | `selfhost doctor [--fix]` | Diagnoses system dependencies and fixes issues. |
-| `selfhost install-skill [--project <dir>]` | Installs the skill into detected AI agents and optionally creates `AGENTS.md`. |
+| `selfhost install-skill [--project <dir>]` | Installs the skills into detected AI agents and optionally creates `AGENTS.md`. |
+| `selfhost mcp-serve` | Starts the stdio MCP server (JSON-RPC 2.0) for AI agents. |
 | `selfhost daemon` | Background process managing supervision and site lifecycle. |
 
 ---

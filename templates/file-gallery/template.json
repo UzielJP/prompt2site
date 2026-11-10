@@ -1,0 +1,12 @@
+{
+  "name": "file-gallery",
+  "version": 1,
+  "displayName": "Galería de Archivos",
+  "description": "Explorador universal de archivos con búsqueda, filtro por tipo, vista previa y descarga",
+  "triggers": ["archivos", "files", "galeria", "gallery", "descargas", "downloads", "mixto"],
+  "requiredItemFields": ["entry"],
+  "selfhostConfig": {
+    "version": 1,
+    "cleanUrls": true
+  }
+}

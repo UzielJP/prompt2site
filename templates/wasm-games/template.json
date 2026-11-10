@@ -1,0 +1,15 @@
+{
+  "name": "wasm-games",
+  "version": 1,
+  "displayName": "Juegos WebAssembly",
+  "description": "Galería de juegos y demos WASM con botón para jugar",
+  "triggers": ["juegos", "wasm", "games", "demos", "emuladores"],
+  "requiredItemFields": ["entry"],
+  "selfhostConfig": {
+    "version": 1,
+    "headers": {
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Embedder-Policy": "require-corp"
+    }
+  }
+}

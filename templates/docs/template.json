@@ -1,0 +1,12 @@
+{
+  "name": "docs",
+  "version": 1,
+  "displayName": "Documentación y Apuntes",
+  "description": "Visor de documentación con barra lateral, búsqueda y renderizado de Markdown, texto y PDF",
+  "triggers": ["docs", "documentacion", "apuntes", "notas", "markdown", "wiki", "manual"],
+  "requiredItemFields": ["entry"],
+  "selfhostConfig": {
+    "version": 1,
+    "cleanUrls": true
+  }
+}

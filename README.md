@@ -69,6 +69,45 @@ El agente creará el contenido en `<carpeta>/site/`, te mostrará el resumen de 
 
 ---
 
+## 🎨 Generación de sitios con templates
+
+No necesitás escribir HTML a mano ni usar IA para armar una página a partir de una carpeta con archivos:
+
+```bash
+# 1. Analizar una carpeta y ver qué template se recomienda
+selfhost inspect ./mi-carpeta
+
+# 2. Generar automáticamente ./mi-carpeta/site/ con el template sugerido
+selfhost scaffold ./mi-carpeta
+
+# 3. Previsualizar y publicar
+selfhost publish ./mi-carpeta --name mi-sitio
+selfhost publish ./mi-carpeta --name mi-sitio --yes
+```
+
+`selfhost` incluye **5 templates embebidos** (`wasm-games`, `photo-wall`, `docs`, `landing`, `file-gallery`) que consumen un contrato unificado `site/content.json`. Consultá el detalle completo en [docs/TEMPLATES.md](docs/TEMPLATES.md).
+
+---
+
+## 🤖 Integración MCP (Model Context Protocol)
+
+`selfhost` expone sus operaciones como servidor MCP nativo sobre `stdio` (JSON-RPC 2.0) mediante `selfhost mcp-serve`, ofreciendo las tools `inspect_directory`, `list_templates`, `scaffold_site`, `publish_site`, `site_status` y `stop_site`.
+
+Ejemplo de configuración para Claude Desktop o Cursor:
+```json
+{
+  "mcpServers": {
+    "selfhost": {
+      "command": "selfhost",
+      "args": ["mcp-serve"]
+    }
+  }
+}
+```
+Consultá la guía completa en [docs/MCP.md](docs/MCP.md).
+
+---
+
 ## 🌐 Modos de túnel
 
 - **`quick` (por defecto):** Utiliza los Quick Tunnels gratuitos de Cloudflare (`*.trycloudflare.com`). **La URL es temporal y está pensada únicamente para pruebas, demostraciones y desarrollo.** No requiere registro ni cuenta.
@@ -101,13 +140,16 @@ Este software se distribuye bajo la licencia **GNU Affero General Public License
 
 | Comando | Descripción |
 |---|---|
+| `selfhost inspect <carpeta> [--json]` | Inspecciona una carpeta, clasifica archivos y sugiere el template ideal. |
+| `selfhost scaffold <carpeta> [--template T] [--force]` | Genera `<carpeta>/site/` completo usando un template embebido y valida rutas. |
 | `selfhost publish <carpeta>` | Crea release, escanea secretos y expone el sitio (requiere `--yes`). |
 | `selfhost status [--json]` | Muestra el estado, URLs activas y salud de todos los sitios. |
 | `selfhost logs <sitio>` | Muestra los últimos eventos de conexión, salud y supervisor. |
 | `selfhost stop <sitio> \| --all` | Detiene y despublica un sitio o todos los sitios. |
 | `selfhost autostart on\|off` | Configura el demonio para iniciar automáticamente con tu sesión de usuario. |
 | `selfhost doctor [--fix]` | Diagnostica dependencias del sistema y repara lo necesario. |
-| `selfhost install-skill [--project <dir>]` | Instala la skill en agentes de IA y crea `AGENTS.md` opcional. |
+| `selfhost install-skill [--project <dir>]` | Instala las skills en agentes de IA y crea `AGENTS.md` opcional. |
+| `selfhost mcp-serve` | Inicia el servidor MCP sobre stdio (JSON-RPC 2.0) para agentes de IA. |
 | `selfhost daemon` | Proceso en segundo plano para supervisión y ciclo de vida. |
 
 ---

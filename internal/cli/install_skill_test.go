@@ -19,14 +19,24 @@ func TestInstallSkillDefault(t *testing.T) {
 		t.Fatal("no se instaló ninguna skill")
 	}
 
+	foundPublish := false
+	foundMakePage := false
 	for _, p := range res.InstalledPaths {
 		data, err := os.ReadFile(p)
 		if err != nil {
 			t.Fatalf("no se pudo leer %s: %v", p, err)
 		}
-		if !strings.Contains(string(data), "name: selfhost-publish") {
-			t.Fatalf("archivo no contiene frontmatter de la skill: %s", p)
+		s := string(data)
+		if strings.Contains(s, "name: selfhost-publish") {
+			foundPublish = true
+		} else if strings.Contains(s, "name: selfhost-make-page") {
+			foundMakePage = true
+		} else {
+			t.Fatalf("archivo no contiene frontmatter conocido: %s", p)
 		}
+	}
+	if !foundPublish || !foundMakePage {
+		t.Fatalf("esperaba ambas skills instaladas (publish=%v, make-page=%v)", foundPublish, foundMakePage)
 	}
 }
 
@@ -93,7 +103,7 @@ func TestInstallSkillWithProject(t *testing.T) {
 	if code != ExitOK {
 		t.Fatalf("Run install-skill = %d, stderr: %s", code, stderr.String())
 	}
-	if !strings.Contains(stdout.String(), "instalada correctamente") {
+	if !strings.Contains(stdout.String(), "instaladas correctamente") {
 		t.Fatalf("stdout inesperado: %s", stdout.String())
 	}
 }

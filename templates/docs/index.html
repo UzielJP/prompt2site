@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentación</title>
+  <link rel="stylesheet" href="./reset.css">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="dc-header">
+    <div class="dc-header-inner">
+      <div class="dc-header-left">
+        <button id="sidebar-toggle" type="button" class="dc-menu-btn" aria-label="Mostrar u ocultar menú de documentos">☰</button>
+        <div>
+          <h1 id="site-title" class="dc-site-title">Documentación</h1>
+          <p id="site-description" class="dc-site-desc"></p>
+        </div>
+      </div>
+      <button id="theme-toggle" class="sh-theme-btn" type="button" aria-label="Cambiar tema">🌙 Oscuro</button>
+    </div>
+  </header>
+
+  <div class="dc-layout">
+    <aside id="doc-sidebar" class="dc-sidebar" aria-label="Lista de documentos">
+      <div class="dc-search-box">
+        <input id="doc-search" type="search" class="dc-search" placeholder="Filtrar documentos..." aria-label="Filtrar documentos por nombre">
+      </div>
+      <nav id="doc-list" class="dc-nav" aria-label="Navegación de documentos"></nav>
+    </aside>
+
+    <main id="doc-viewer" class="dc-viewer" aria-live="polite">
+      <div class="sh-empty">Seleccioná un documento de la barra lateral.</div>
+    </main>
+  </div>
+
+  <script src="./utils.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
