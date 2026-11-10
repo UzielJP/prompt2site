@@ -83,8 +83,9 @@ func (q *Quick) runOnce(ctx context.Context, bin string, localPort int, events c
 	if err != nil {
 		return false, err
 	}
-	var stderr strings.Builder
-	cmd.Stderr = &stderr
+	// cloudflared emite sus logs (incluida la URL *.trycloudflare.com) por stderr.
+	// Unificamos stderr en el mismo pipe de stdout para escanear ambos en vivo.
+	cmd.Stderr = cmd.Stdout
 
 	if err := cmd.Start(); err != nil {
 		return false, fmt.Errorf("no se pudo lanzar cloudflared: %w", err)
@@ -103,6 +104,7 @@ func (q *Quick) runOnce(ctx context.Context, bin string, localPort int, events c
 	}()
 
 	urlSeen := false
+	var stderr strings.Builder
 	urlRe := q.URLPattern
 	if urlRe == nil {
 		urlRe = quickURLRe
@@ -119,6 +121,11 @@ func (q *Quick) runOnce(ctx context.Context, bin string, localPort int, events c
 				if waitURLReady(ctx, m, q.Client) {
 					emit(events, Event{Type: EventReady, URL: m, PID: pid})
 				}
+			} else if !urlSeen {
+				if stderr.Len() > 0 {
+					stderr.WriteByte('\n')
+				}
+				stderr.WriteString(line)
 			}
 		}
 	}()
