@@ -1,10 +1,10 @@
 # Script de instalación para selfhost (Windows)
 # Uso en PowerShell:
-#   irm https://raw.githubusercontent.com/OWNER/REPO/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/UzielJP/prompt2site/main/install.ps1 | iex
 
 $ErrorActionPreference = 'Stop'
 
-$Repo = if ($env:SELFHOST_REPO) { $env:SELFHOST_REPO } else { "selfhost-dev/selfhost" }
+$Repo = if ($env:SELFHOST_REPO) { $env:SELFHOST_REPO } else { "UzielJP/prompt2site" }
 $Version = if ($env:SELFHOST_VERSION) { $env:SELFHOST_VERSION } else { "latest" }
 
 $Arch = switch ($env:PROCESSOR_ARCHITECTURE) {

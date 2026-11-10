@@ -2,9 +2,9 @@
 set -e
 
 # Script de instalación para selfhost (Linux y macOS)
-# Uso: curl -fsSL https://raw.githubusercontent.com/OWNER/REPO/main/install.sh | sh
+# Uso: curl -fsSL https://raw.githubusercontent.com/UzielJP/prompt2site/main/install.sh | sh
 
-REPO="${SELFHOST_REPO:-selfhost-dev/selfhost}"
+REPO="${SELFHOST_REPO:-UzielJP/prompt2site}"
 VERSION="${SELFHOST_VERSION:-latest}"
 INSTALL_DIR="${INSTALL_DIR:-/usr/local/bin}"
 
