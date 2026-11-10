@@ -1,19 +1,21 @@
 ---
 name: prompt2site-make-page
-description: Inspeccionar una carpeta, generar un sitio web usando templates predefinidos (`prompt2site scaffold`) y publicarlo en internet desde esta PC usando `prompt2site`. Usar cuando el usuario pida armar, generar o publicar una página web con los archivos de una carpeta.
+description: Inspeccionar una carpeta, generar un sitio web usando la estructura de templates (`prompt2site scaffold`) o diseño a medida, personalizar su estética (CSS/HTML/JS) y publicarlo en internet desde esta PC usando `prompt2site`. Usar cuando el usuario pida armar, diseñar, generar o publicar una página web.
 ---
 
-# Crear y publicar una página con prompt2site (`prompt2site-make-page`)
+# Crear, diseñar y publicar una página con prompt2site (`prompt2site-make-page`)
 
-Esta skill te permite inspeccionar cualquier carpeta del usuario, generar un sitio web profesional a partir de los templates integrados en `prompt2site` y publicarlo a internet desde su propia PC.
+Esta skill te permite inspeccionar cualquier carpeta del usuario, armar una base funcional con `prompt2site scaffold` (o diseñar un sitio a medida), elevar la calidad visual personalizando el CSS/HTML y publicarlo a internet desde su propia PC.
 
-> **REGLA IMPERATIVA:** Si hay un template disponible que cubra el caso (`file-gallery`, `photo-wall`, `landing`, `docs`, `wasm-games`), **USÁ EL TEMPLATE mediante `prompt2site scaffold`**. **NO inventes HTML libre** salvo que el usuario pida explícitamente un diseño a medida que ningún template cubra.
+> **FILOSOFÍA DE DISEÑO (Piso estructural, Libertad creativa):**
+> Los templates integrados (`file-gallery`, `photo-wall`, `landing`, `docs`, `wasm-games`) son un **acelerador estructural**, no una cárcel estética:
+> 1. **Usá `prompt2site scaffold` como base funcional** cuando haya archivos en la carpeta: copia automáticamente los assets a `site/assets/` o `site/games/`, genera el contrato `site/content.json`, configura `site/.prompt2site.json` (incluyendo cabeceras `COOP`/`COEP` para WebAssembly) y provee la lógica de visores, búsqueda, lightbox o reproductor WASM.
+> 2. **Personalizá y elevá el diseño:** Una vez ejecutado `scaffold`, **tenés total libertad para mejorar `site/style.css`, `site/index.html` y `site/app.js`** (paletas de colores a medida, tipografías expresivas, hero sections, animaciones sutiles, mejores tarjetas o layouts adaptados a la temática del usuario), cuidando no romper los IDs ni enlaces de los scripts existentes.
+> 3. **Modo 100% a medida (Custom UI):** Si el usuario pide una landing creativa, portafolio, dashboard o experiencia interactiva donde ningún template aporta valor estructural, diseñá directamente `site/index.html`, CSS y JS desde cero con tu mejor criterio de diseño frontend.
 
 ---
 
-## Flujo estricto paso a paso
-
-Seguí siempre este orden exacto:
+## Flujo paso a paso
 
 ### Paso 1: Verificar requisitos del entorno
 ```bash
@@ -26,45 +28,43 @@ prompt2site doctor --json
 ```bash
 prompt2site inspect <carpeta> --json
 ```
-- Esto analiza los archivos sin modificar nada y devuelve `suggestedTemplate`, `confidence`, `fileCount`, `totalBytes`, `items` y un borrador de `content.json`.
-- Templates disponibles:
-  - `wasm-games`: colección de juegos y demos WebAssembly (`.wasm`) con cabeceras COOP/COEP automáticas.
-  - `photo-wall`: galería fotográfica estilo masonry con visor lightbox.
+- Analiza los archivos sin modificar nada y devuelve `suggestedTemplate`, `confidence`, `fileCount`, `totalBytes`, `items` y un borrador de `content.json`.
+- Templates estructurales disponibles:
+  - `wasm-games`: catálogo y reproductor de juegos/demos WebAssembly (`.wasm`) con cabeceras COOP/COEP automáticas.
+  - `photo-wall`: galería fotográfica estilo masonry con visor lightbox y navegación por teclado.
   - `docs`: visor de documentación con barra lateral para Markdown (`.md`), texto (`.txt`) y PDFs (`.pdf`).
-  - `landing`: página de presentación con hero, tarjetas destacadas y CTA.
+  - `landing`: estructura de presentación con hero, tarjetas destacadas y CTA.
   - `file-gallery`: explorador universal de archivos con búsqueda, filtro por tipo, vista previa y descarga.
 
-### Paso 3: Confirmar template con el usuario
-Mostrale al usuario el resultado de la inspección antes de generar el sitio:
-> "Detecté N archivos (X bytes), sugiero el template `T` (confianza: alta/media/baja). ¿Procedo?"
-
-### Paso 4: Generar el sitio con `scaffold`
+### Paso 3: Generar la estructura base con `scaffold` (o crear `site/` a medida)
 ```bash
 prompt2site scaffold <carpeta> [--template <T>] [--force] --json
 ```
 - `scaffold` crea `<carpeta>/site/` copiando los archivos del template, los assets del usuario (`site/assets/` o `site/games/`), el contrato `site/content.json` y la configuración `site/.prompt2site.json`.
-- **Nunca modifiques ni borres los archivos originales del usuario fuera de `site/`.**
+- **REGLA CRÍTICA:** Nunca modifiques, renombres ni borres los archivos originales del usuario fuera de `site/`.
 
-### Paso 5: Ajustar `site/content.json` (si corresponde)
-- Si el usuario pidió un título específico, descripciones personalizadas, tema (`"dark"`, `"light"`, `"auto"`) o un orden particular de items, editá únicamente `site/content.json` respetando su esquema estricto (`version: 1`, `template`, `title`, `description`, `theme`, `items`).
-- No agregues claves desconocidas fuera de `items[].extra` (el validador rechaza campos desconocidos).
+### Paso 4: Personalizar contenido y estética (Libertad creativa)
+- **Datos (`site/content.json`):** Mejorá `title`, `description`, `theme` (`"dark"`, `"light"`, `"auto"`) y las descripciones de cada elemento en `items` (no agregues claves desconocidas en la raíz; usá `items[].extra` para metadatos adicionales).
+- **Estética y UI (`site/style.css`, `site/index.html`, `site/app.js`):**
+  - Adaptá las variables CSS (`--bg`, `--surface`, `--text`, `--accent`, etc. en `reset.css` o `style.css`), tipografías, gradientes, bordes, sombras y espaciados para que el sitio tenga identidad propia acorde al pedido del usuario.
+  - Podés enriquecer `site/index.html` con secciones adicionales, encabezados personalizados, íconos SVG o mejoras visuales, manteniendo válidas las rutas locales a los assets copiados.
 
-### Paso 6: Previsualización de publicación (sin `--yes`, código 2)
+### Paso 5: Previsualización de publicación (sin `--yes`, código 2)
 ```bash
 prompt2site publish <carpeta> --name <nombre-del-sitio> --json
 ```
 - Sin `--yes`, `prompt2site publish` congela la release, ejecuta el escáner de secretos y devuelve el resumen saliendo con **código 2**.
 
-### Paso 7: Pedir confirmación humana explícita
+### Paso 6: Pedir confirmación humana explícita
 - Mostrale al usuario el resumen exacto (archivos, tamaño total, modo de túnel, advertencias) y **esperá su aprobación explícita** antes de exponer el sitio a internet.
 
-### Paso 8: Publicar efectivamente (con `--yes`)
+### Paso 7: Publicar efectivamente (con `--yes`)
 Una vez aprobado por el usuario:
 ```bash
 prompt2site publish <carpeta> --name <nombre-del-sitio> --yes --json
 ```
 
-### Paso 9: Verificar disponibilidad e informar
+### Paso 8: Verificar disponibilidad e informar
 - Verificá que la URL pública responda:
   ```bash
   curl -I <publicUrl>

@@ -120,12 +120,12 @@ func runInstallSkill(homeDir, projectDir string) (*InstallResult, error) {
 		agentsFile := filepath.Join(projAbs, "AGENTS.md")
 		agentsContent := `# Instrucciones para agentes de IA
 
-Este proyecto utiliza ` + "`prompt2site`" + ` para generar y exponer sitios web a internet desde esta PC.
+Este proyecto utiliza ` + "`prompt2site`" + ` para generar, personalizar y exponer sitios web a internet desde esta PC.
 
-## Flujo con templates y publicación
+## Flujo de creación y publicación
 1. Inspeccioná la carpeta y el template sugerido:
    ` + "```bash\n   prompt2site inspect . --json\n   ```" + `
-2. Generá el sitio en ` + "`site/`" + ` usando el template adecuado (no inventes HTML libre si un template aplica):
+2. Generá la base funcional en ` + "`site/`" + ` usando ` + "`scaffold`" + ` (y luego personalizá libremente ` + "`site/style.css`" + ` y ` + "`site/index.html`" + ` para elevar el diseño, o creá un diseño a medida):
    ` + "```bash\n   prompt2site scaffold . --json\n   ```" + `
 3. Mostrá el resumen al usuario antes de publicar (código de salida 2) y, tras su confirmación, ejecutá:
    ` + "```bash\n   prompt2site publish . --yes\n   ```" + `

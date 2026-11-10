@@ -1,11 +1,11 @@
 ---
 name: prompt2site-publish
-description: Crear una página web con el contenido de una carpeta y publicarla en internet desde esta PC usando el comando `prompt2site`. Usar cuando el usuario pida hacer, publicar, actualizar o ver el estado de una página o sitio web.
+description: Crear, personalizar y publicar una página web con el contenido de una carpeta en internet desde esta PC usando el comando `prompt2site`. Usar cuando el usuario pida hacer, publicar, actualizar o ver el estado de una página o sitio web.
 ---
 
 # Publicar un sitio con prompt2site
 
-Esta skill te permite tomar los archivos de una carpeta, armar un sitio web y exponerlo a internet directamente desde la computadora del usuario usando `prompt2site`.
+Esta skill te permite tomar los archivos de una carpeta, armar un sitio web (aprovechando la estructura de templates o diseñándolo a medida), personalizar su estética y exponerlo a internet directamente desde la computadora del usuario usando `prompt2site`.
 
 ---
 
@@ -23,27 +23,28 @@ prompt2site doctor --json
 
 ---
 
-## 2. Inspeccionar la carpeta y crear el sitio con templates
+## 2. Armar y diseñar el sitio en `<carpeta>/site/`
 
-> **REGLA IMPERATIVA:** Si hay un template disponible que cubra el caso (`wasm-games`, `photo-wall`, `docs`, `landing`, `file-gallery`), **usá el template con `prompt2site scaffold`**. **NO inventes HTML libre** salvo que el usuario pida explícitamente algo que ningún template cubre.
+> **FILOSOFÍA DE DISEÑO (Estructura rápida + Libertad creativa):**
+> Los templates (`wasm-games`, `photo-wall`, `docs`, `landing`, `file-gallery`) son una **base estructural funcional**, no un límite visual. Usalos para resolver rápido la copia de archivos, el contrato `content.json` y los visores interactivos, y luego **personalizá libremente el CSS y el HTML** para que la página se vea única y profesional; o diseñá `site/` desde cero si el pedido lo amerita.
 
 1. **Inspeccioná la carpeta con `prompt2site inspect`:**
    ```bash
    prompt2site inspect <carpeta> --json
    ```
-   Mostrale al usuario: *"Detecté N archivos, sugiero el template X. ¿Procedo?"*
-2. **Generá `site/` con `prompt2site scaffold`:**
+2. **Generá la base en `site/` con `prompt2site scaffold` (o creá un diseño a medida):**
    ```bash
    prompt2site scaffold <carpeta> [--template X] [--force] --json
    ```
    > **REGLA CRÍTICA:** Nunca modifiques, renombres ni borres los archivos originales del usuario fuera de `site/`.
-3. **Personalizá `site/content.json` si el usuario lo pidió:**
-   Ajustá `title`, `description`, `theme` (`"dark"`, `"light"`, `"auto"`) o las descripciones de `items` en `site/content.json` sin inventar HTML nuevo.
+3. **Personalizá contenido y estética (`content.json`, `style.css`, `index.html`):**
+   - Ajustá `title`, `description`, `theme` (`"dark"`, `"light"`, `"auto"`) y las descripciones de `items` en `site/content.json`.
+   - Mejorá libremente `site/style.css` y `site/index.html` (colores, fuentes, hero, tarjetas, animaciones, layout) para adaptarlo al estilo que busca el usuario, cuidando mantener funcionales los selectores de `app.js` y las rutas locales.
 4. **Seguridad y privacidad:**
    - **NUNCA** coloques claves de API, contraseñas, tokens ni archivos `.env` dentro de `site/`.
    - `prompt2site` cuenta con un escáner estricto de secretos: si encuentra un patrón de clave privada o token, **bloqueará** la publicación.
 5. **Configuración opcional (`site/.prompt2site.json`):**
-   `prompt2site scaffold` ya genera `site/.prompt2site.json` automáticamente (incluyendo cabeceras COOP/COEP para `wasm-games`). Si necesitás ajustarlo manualmente:
+   `prompt2site scaffold` ya genera `site/.prompt2site.json` automáticamente (incluyendo cabeceras COOP/COEP para `wasm-games`). Si creaste un sitio a medida o necesitás ajustarlo:
    - Para Single Page Applications (SPA):
      ```json
      {
