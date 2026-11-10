@@ -138,3 +138,45 @@ menores, decidir y registrar acá.
 - **Documentación bilingüe y guía E2E**: se documentó la instalación en 3 pasos,
   las políticas de uso y descargos en `README.md` (es) y `README.en.md` (en),
   y la guía de prueba con agentes reales en `docs/E2E-TESTING.md`.
+
+## Paso 0 — Templates + MCP (Preparación)
+
+- **Motor de templates + MCP**: se implementa como extensión del binario existente, no como repo separado.
+- **Templates embebidos**: con `go:embed` en el binario.
+- **Protocolo MCP**: usa protocolo stdio JSON-RPC 2.0 (estándar MCP SDK-less, solo stdlib).
+- **5 templates iniciales**: `file-gallery`, `photo-wall`, `landing`, `docs`, `wasm-games`.
+
+## Paso 1 — Contrato `content.json` + Paquete `internal/inspect`
+
+- **Validación estricta de `content.json`**: se utiliza `json.Decoder.DisallowUnknownFields()` al igual que en `.selfhost.json`. Los metadatos adicionales de cada archivo (`size`, `extension`, rutas auxiliares) se alojan dentro del mapa libre `items[].extra`.
+- **Exclusión de `site/` en `inspect`**: además de `.git/`, `node_modules/`, dotfiles y symlinks, `inspect` ignora la carpeta `site/` en la raíz inspeccionada para evitar auto-inspeccionar salidas previas de `scaffold`.
+- **Rutas multiplataforma**: todas las rutas relativas en `Result.Items` y `Content.Items` se normalizan con `filepath.ToSlash()` para garantizar compatibilidad en Windows, Linux y macOS.
+
+## Paso 2 — Templates embebidos + Paquete `internal/templates`
+
+- **Embed en la raíz de `templates/`**: dado que Go no admite `..` en directivas `//go:embed`, se colocó `templates/embed.go` en la carpeta raíz `templates/` (siguiendo el mismo patrón de `skills/embed.go`) y `internal/templates` consume dicho `embed.FS`.
+- **Combinación con `_shared/` via `fs.FS`**: `templates.Files(name)` devuelve un `overlayFS` que unifica los archivos del template con `_shared/reset.css` y `_shared/utils.js`.
+- **Parser Markdown y utilidades compartidas**: `_shared/utils.js` incluye carga de `content.json`, conmutación de tema (`prefers-color-scheme` + toggle manual persistido) y un parser Markdown vanilla libre de dependencias externas.
+
+## Paso 3 — Scaffold: de carpeta → `site/`
+
+- **Subcarpetas de assets**: `scaffold.Run` copia los archivos del usuario sin tocar los originales fuera de `site/`, ubicándolos en `site/games/` para `wasm-games` y en `site/assets/` para el resto de los templates.
+- **Validador post-scaffold (`scaffold.Validate`)**: verifica la existencia y validez de `index.html`, `content.json` y `.selfhost.json`, comprueba que cada `item.entry` e `item.thumb` exista dentro de `site/` (sin traversal `..`), y escanea atributos `src`/`href` locales en `index.html`.
+- **Warnings de discrepancia**: si el usuario fuerza un template que no coincide con los tipos de archivo detectados (p. ej. `--template wasm-games` sin `.wasm`), se emite un warning informativo sin bloquear la ejecución.
+
+## Paso 4 — Servidor MCP (`internal/mcp`)
+
+- **Transporte stdio JSON-RPC 2.0 puro**: se implementó el servidor MCP usando `bufio.Reader` y `encoding/json` sobre `stdin`/`stdout`, con logs de diagnóstico hacia `stderr`, sin ningún SDK externo.
+- **Confirmación humana en `publish_site`**: cuando `confirm` es `false` u omitido, `publish_site` ejecuta únicamente la preparación de la release local y devuelve el resumen (`requiresConfirmation: true`, `published: false`). Solo con `confirm: true` contacta al demonio y expone el sitio.
+- **6 tools expuestas**: `inspect_directory`, `list_templates`, `scaffold_site`, `publish_site`, `site_status` y `stop_site`.
+
+## Paso 5 y Paso 6 — Skill `selfhost-make-page` y Documentación
+
+- **Instalación conjunta de skills**: `selfhost install-skill` instala tanto `selfhost-publish` como la nueva `selfhost-make-page` en los agentes detectados, dando prioridad imperativa al uso de templates sobre la generación libre de HTML.
+- **Documentación dedicada**: se documentó el contrato `content.json` y el catálogo de templates en `docs/TEMPLATES.md`, y la especificación de tools y clientes MCP en `docs/MCP.md`.
+
+
+
+
+
+

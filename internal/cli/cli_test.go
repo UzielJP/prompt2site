@@ -94,6 +94,53 @@ func TestUnknownCommand(t *testing.T) {
 	}
 }
 
+func TestInspectCommand(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "doom.wasm"), []byte("\x00asm\x01\x00\x00\x00"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errOut := runCLI(t, t.TempDir(), "inspect", dir, "--json")
+	if code != ExitOK {
+		t.Fatalf("inspect = %d (stderr: %s)", code, errOut)
+	}
+	if !strings.Contains(out, `"suggestedTemplate": "wasm-games"`) {
+		t.Errorf("salida JSON inesperada: %s", out)
+	}
+}
+
+func TestScaffoldAndPublishFlow(t *testing.T) {
+	stateDir := startCLITestDaemon(t)
+	dir := t.TempDir()
+	for _, name := range []string{"g1.wasm", "g2.wasm", "g3.wasm", "g4.wasm", "g5.wasm"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("\x00asm\x01\x00\x00\x00"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	code, out, errOut := runCLI(t, stateDir, "scaffold", dir, "--json")
+	if code != ExitOK {
+		t.Fatalf("scaffold = %d (stderr: %s)", code, errOut)
+	}
+	if !strings.Contains(out, `"template": "wasm-games"`) {
+		t.Errorf("scaffold no usó wasm-games: %s", out)
+	}
+
+	// publish sin --yes => código 2
+	code, _, _ = runCLI(t, stateDir, "publish", dir, "--name", "test-wasm")
+	if code != ExitNeedConfirm {
+		t.Fatalf("publish sin --yes = %d, esperaba %d", code, ExitNeedConfirm)
+	}
+
+	// publish con --yes => código 0
+	code, out, errOut = runCLI(t, stateDir, "publish", dir, "--name", "test-wasm", "--yes", "--json")
+	if code != ExitOK {
+		t.Fatalf("publish con --yes = %d (stderr: %s)", code, errOut)
+	}
+	if !strings.Contains(out, "http://public.test") {
+		t.Errorf("publish no devolvió URL pública: %s", out)
+	}
+}
+
 // cliFakeTunnel es el túnel simulado para los tests de integración de la CLI.
 type cliFakeTunnel struct {
 	mode string

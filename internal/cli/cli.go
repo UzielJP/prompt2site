@@ -22,6 +22,7 @@ const (
 // ctx agrupa las opciones globales y los streams de salida.
 type ctx struct {
 	json   bool
+	in     io.Reader
 	out    io.Writer
 	errOut io.Writer
 }
@@ -46,6 +47,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	switch cmd {
 	case "publish":
 		return c.cmdPublish(cmdArgs)
+	case "inspect":
+		return c.cmdInspect(cmdArgs)
+	case "scaffold":
+		return c.cmdScaffold(cmdArgs)
 	case "status":
 		return c.cmdStatus(cmdArgs)
 	case "logs":
@@ -58,6 +63,8 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return c.cmdDoctor(cmdArgs)
 	case "install-skill":
 		return c.cmdInstallSkill(cmdArgs)
+	case "mcp-serve":
+		return c.cmdMCPServe(cmdArgs)
 	case "daemon":
 		return c.cmdDaemon(cmdArgs)
 	case "help", "-h", "--help":
@@ -126,14 +133,17 @@ func usage(w io.Writer) {
 	fmt.Fprint(w, `selfhost publica una carpeta de tu PC como sitio web.
 
 Uso:
-  selfhost publish <carpeta> [flags]   publica una carpeta (sin --yes: muestra el resumen y sale con código 2)
-  selfhost status [--json]             estado de todos los sitios
-  selfhost logs <sitio> [--json]       últimos eventos de un sitio
-  selfhost stop <sitio> | --all        detiene y despublica
-  selfhost autostart on|off            registra o quita el inicio automático del demonio
-  selfhost doctor [--fix] [--json]     revisa requisitos; --fix descarga cloudflared
-  selfhost install-skill [--project <carpeta>]  copia la skill a los agentes detectados
-  selfhost daemon                      uso interno: proceso de larga vida
+  selfhost inspect <carpeta> [--json]     inspecciona y sugiere template
+  selfhost scaffold <carpeta> [--template T] [--force] [--json]  genera site/ con template
+  selfhost publish <carpeta> [flags]      publica una carpeta (sin --yes: muestra el resumen y sale con código 2)
+  selfhost status [--json]                estado de todos los sitios
+  selfhost logs <sitio> [--json]          últimos eventos de un sitio
+  selfhost stop <sitio> | --all           detiene y despublica
+  selfhost autostart on|off               registra o quita el inicio automático del demonio
+  selfhost doctor [--fix] [--json]        revisa requisitos; --fix descarga cloudflared
+  selfhost install-skill [--project <carpeta>]  copia las skills a los agentes detectados
+  selfhost mcp-serve                      servidor MCP (uso con agentes)
+  selfhost daemon                         uso interno: proceso de larga vida
 
 Flags comunes:
   --json    salida JSON estable

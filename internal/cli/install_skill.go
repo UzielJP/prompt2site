@@ -39,7 +39,7 @@ func (c *ctx) cmdInstallSkill(args []string) int {
 		return ExitOK
 	}
 
-	fmt.Fprintln(c.out, "Skill `selfhost-publish` instalada correctamente:")
+	fmt.Fprintln(c.out, "Skills `selfhost-publish` y `selfhost-make-page` instaladas correctamente:")
 	for _, p := range res.InstalledPaths {
 		fmt.Fprintf(c.out, "  ✓ %s\n", p)
 	}
@@ -49,7 +49,7 @@ func (c *ctx) cmdInstallSkill(args []string) int {
 	return ExitOK
 }
 
-// runInstallSkill instala la skill en los directorios de agentes detectados.
+// runInstallSkill instala las skills en los directorios de agentes detectados.
 // Si homeDir es vacío, se usa el directorio de usuario del sistema.
 func runInstallSkill(homeDir, projectDir string) (*InstallResult, error) {
 	if homeDir == "" {
@@ -62,48 +62,41 @@ func runInstallSkill(homeDir, projectDir string) (*InstallResult, error) {
 
 	res := &InstallResult{}
 
-	// Rutas estándar de agentes conocidos.
-	// Si el directorio base del agente existe en el home del usuario, se instala.
-	candidates := []struct {
-		agentDir string
-		skillDir string
-	}{
-		{filepath.Join(homeDir, ".claude"), filepath.Join(homeDir, ".claude", "skills", "selfhost-publish")},
-		{filepath.Join(homeDir, ".codex"), filepath.Join(homeDir, ".codex", "skills", "selfhost-publish")},
-		{filepath.Join(homeDir, ".gemini"), filepath.Join(homeDir, ".gemini", "skills", "selfhost-publish")},
-		{filepath.Join(homeDir, ".cursor"), filepath.Join(homeDir, ".cursor", "skills", "selfhost-publish")},
-		{filepath.Join(homeDir, ".agents"), filepath.Join(homeDir, ".agents", "skills", "selfhost-publish")},
+	agentHomes := []string{
+		filepath.Join(homeDir, ".claude"),
+		filepath.Join(homeDir, ".codex"),
+		filepath.Join(homeDir, ".gemini"),
+		filepath.Join(homeDir, ".cursor"),
+		filepath.Join(homeDir, ".agents"),
 	}
 
 	installedCount := 0
-	for _, c := range candidates {
-		// Si el directorio del agente existe en el home, copiamos la skill.
-		if fi, err := os.Stat(c.agentDir); err == nil && fi.IsDir() {
-			dstFile := filepath.Join(c.skillDir, "SKILL.md")
-			if err := copySkillFile(dstFile); err != nil {
+	for _, agentDir := range agentHomes {
+		if fi, err := os.Stat(agentDir); err == nil && fi.IsDir() {
+			paths, err := installAllSkillsInBase(filepath.Join(agentDir, "skills"))
+			if err != nil {
 				return nil, err
 			}
-			res.InstalledPaths = append(res.InstalledPaths, dstFile)
+			res.InstalledPaths = append(res.InstalledPaths, paths...)
 			installedCount++
 		}
 	}
 
 	// Si no se detectó ningún directorio previo de agentes, instalamos en .claude y .agents por defecto.
 	if installedCount == 0 {
-		defaultDirs := []string{
-			filepath.Join(homeDir, ".claude", "skills", "selfhost-publish"),
-			filepath.Join(homeDir, ".agents", "skills", "selfhost-publish"),
-		}
-		for _, d := range defaultDirs {
-			dstFile := filepath.Join(d, "SKILL.md")
-			if err := copySkillFile(dstFile); err != nil {
+		for _, base := range []string{
+			filepath.Join(homeDir, ".claude", "skills"),
+			filepath.Join(homeDir, ".agents", "skills"),
+		} {
+			paths, err := installAllSkillsInBase(base)
+			if err != nil {
 				return nil, err
 			}
-			res.InstalledPaths = append(res.InstalledPaths, dstFile)
+			res.InstalledPaths = append(res.InstalledPaths, paths...)
 		}
 	}
 
-	// Si se especificó --project, escribimos la skill local y AGENTS.md en el proyecto.
+	// Si se especificó --project, escribimos las skills locales y AGENTS.md en el proyecto.
 	if projectDir != "" {
 		projAbs, err := filepath.Abs(projectDir)
 		if err != nil {
@@ -113,29 +106,30 @@ func runInstallSkill(homeDir, projectDir string) (*InstallResult, error) {
 			return nil, fmt.Errorf("no se pudo crear la carpeta del proyecto: %w", err)
 		}
 
-		// Copiar skill en .agents/skills/ y .claude/skills/ dentro del proyecto.
-		localSkillPaths := []string{
-			filepath.Join(projAbs, ".agents", "skills", "selfhost-publish", "SKILL.md"),
-			filepath.Join(projAbs, ".claude", "skills", "selfhost-publish", "SKILL.md"),
-		}
-		for _, p := range localSkillPaths {
-			if err := copySkillFile(p); err != nil {
+		for _, base := range []string{
+			filepath.Join(projAbs, ".agents", "skills"),
+			filepath.Join(projAbs, ".claude", "skills"),
+		} {
+			paths, err := installAllSkillsInBase(base)
+			if err != nil {
 				return nil, err
 			}
-			res.InstalledPaths = append(res.InstalledPaths, p)
+			res.InstalledPaths = append(res.InstalledPaths, paths...)
 		}
 
-		// Escribir AGENTS.md en la raíz del proyecto.
 		agentsFile := filepath.Join(projAbs, "AGENTS.md")
 		agentsContent := `# Instrucciones para agentes de IA
 
-Este proyecto utiliza ` + "`selfhost`" + ` para exponer sitios web a internet desde esta PC.
+Este proyecto utiliza ` + "`selfhost`" + ` para generar y exponer sitios web a internet desde esta PC.
 
-## Publicación
-1. Generá el contenido exclusivamente en la carpeta ` + "`site/`" + ` de este proyecto.
-2. Usá la skill ` + "`selfhost-publish`" + ` o ejecutá directamente:
+## Flujo con templates y publicación
+1. Inspeccioná la carpeta y el template sugerido:
+   ` + "```bash\n   selfhost inspect . --json\n   ```" + `
+2. Generá el sitio en ` + "`site/`" + ` usando el template adecuado (no inventes HTML libre si un template aplica):
+   ` + "```bash\n   selfhost scaffold . --json\n   ```" + `
+3. Mostrá el resumen al usuario antes de publicar (código de salida 2) y, tras su confirmación, ejecutá:
    ` + "```bash\n   selfhost publish . --yes\n   ```" + `
-3. Para consultar el estado del sitio:
+4. Para consultar el estado del sitio:
    ` + "```bash\n   selfhost status\n   ```" + `
 `
 		if err := os.WriteFile(agentsFile, []byte(agentsContent), 0o644); err != nil {
@@ -147,11 +141,30 @@ Este proyecto utiliza ` + "`selfhost`" + ` para exponer sitios web a internet de
 	return res, nil
 }
 
-func copySkillFile(dst string) error {
+func installAllSkillsInBase(skillsBaseDir string) ([]string, error) {
+	items := []struct {
+		name string
+		data []byte
+	}{
+		{"selfhost-publish", skills.PublishSkill},
+		{"selfhost-make-page", skills.MakePageSkill},
+	}
+	var out []string
+	for _, it := range items {
+		dst := filepath.Join(skillsBaseDir, it.name, "SKILL.md")
+		if err := writeSkillBytes(dst, it.data); err != nil {
+			return nil, err
+		}
+		out = append(out, dst)
+	}
+	return out, nil
+}
+
+func writeSkillBytes(dst string, content []byte) error {
 	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 		return fmt.Errorf("no se pudo crear directorio %s: %w", filepath.Dir(dst), err)
 	}
-	if err := os.WriteFile(dst, skills.PublishSkill, 0o644); err != nil {
+	if err := os.WriteFile(dst, content, 0o644); err != nil {
 		return fmt.Errorf("no se pudo escribir skill en %s: %w", dst, err)
 	}
 	return nil

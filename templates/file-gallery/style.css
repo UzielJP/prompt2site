@@ -1,0 +1,314 @@
+.fg-header {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  padding: 1.5rem 0;
+}
+
+.fg-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.fg-subtitle {
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+.fg-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.fg-badge {
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.fg-main {
+  padding-top: 1.5rem;
+  padding-bottom: 3rem;
+  flex: 1;
+}
+
+.fg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.fg-search-wrap {
+  flex: 1 1 240px;
+}
+
+.fg-search {
+  width: 100%;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+}
+
+.fg-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.fg-filter-btn {
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.fg-filter-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.fg-view-toggle {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.fg-view-btn {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.fg-view-btn.active {
+  background: var(--bg-muted);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.fg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.fg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.fg-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fg-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.fg-list .fg-card {
+  flex-direction: row;
+  align-items: center;
+}
+
+.fg-thumb {
+  width: 100%;
+  height: 150px;
+  border-radius: 8px;
+  background: var(--bg-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 2.5rem;
+}
+
+.fg-list .fg-thumb {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  font-size: 1.5rem;
+}
+
+.fg-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fg-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.fg-name {
+  font-weight: 600;
+  font-size: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fg-meta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+
+.fg-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.fg-btn {
+  padding: 0.45rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-muted);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fg-btn:hover {
+  text-decoration: none;
+  border-color: var(--accent);
+}
+
+.fg-btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.fg-btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.fg-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.fg-modal[hidden] {
+  display: none;
+}
+
+.fg-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.72);
+}
+
+.fg-modal-panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 900px;
+  max-height: 90vh;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.fg-modal-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.fg-modal-title {
+  font-size: 1.05rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fg-modal-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.fg-modal-body {
+  padding: 1.25rem;
+  overflow: auto;
+  flex: 1;
+}
+
+.fg-modal-body iframe {
+  width: 100%;
+  height: 70vh;
+  border: 0;
+  border-radius: 8px;
+}
+
+.fg-modal-body img,
+.fg-modal-body video {
+  margin: 0 auto;
+  max-height: 70vh;
+  border-radius: 8px;
+}
+
+.fg-modal-body audio {
+  width: 100%;
+  margin: 2rem 0;
+}
+
+.fg-markdown {
+  line-height: 1.7;
+}
+
+.fg-markdown h1, .fg-markdown h2, .fg-markdown h3 {
+  margin: 1rem 0 0.5rem;
+}
+
+.fg-markdown pre {
+  background: var(--bg-muted);
+  padding: 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+}

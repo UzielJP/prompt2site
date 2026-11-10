@@ -1,0 +1,12 @@
+{
+  "name": "landing",
+  "version": 1,
+  "displayName": "Página de Presentación",
+  "description": "Landing page minimalista con sección hero, tarjetas destacadas y llamada a la acción",
+  "triggers": ["landing", "presentacion", "home", "inicio", "producto", "portfolio"],
+  "requiredItemFields": [],
+  "selfhostConfig": {
+    "version": 1,
+    "cleanUrls": true
+  }
+}

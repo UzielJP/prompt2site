@@ -1,0 +1,66 @@
+(function () {
+  'use strict';
+
+  var brand = document.getElementById('nav-brand');
+  var heroVisual = document.getElementById('hero-visual');
+  var heroInner = document.querySelector('.ld-hero-inner');
+  var grid = document.getElementById('features-grid');
+  var mdSection = document.getElementById('markdown-section');
+  var mdContent = document.getElementById('markdown-content');
+  var ctaBtn = document.getElementById('cta-button');
+
+  SelfhostUtils.loadContent().then(async function (data) {
+    if (data.title && brand) brand.textContent = data.title;
+    var items = Array.isArray(data.items) ? data.items : [];
+
+    var firstImage = items.find(function (it) { return it.type === 'image' && (it.thumb || it.entry); });
+    if (firstImage) {
+      var imgSrc = SelfhostUtils.escapeHtml(firstImage.thumb || firstImage.entry);
+      heroVisual.innerHTML = '<img src="' + imgSrc + '" alt="' + SelfhostUtils.escapeHtml(firstImage.name) + '">';
+      heroVisual.hidden = false;
+      heroInner.classList.add('has-visual');
+    }
+
+    var firstMd = items.find(function (it) { return it.type === 'markdown' && it.entry; });
+    if (firstMd) {
+      try {
+        var res = await fetch(firstMd.entry);
+        if (res.ok) {
+          var txt = await res.text();
+          mdContent.innerHTML = SelfhostUtils.parseMarkdown(txt);
+          mdSection.hidden = false;
+        }
+      } catch (_) {}
+    }
+
+    if (items.length === 0) {
+      grid.innerHTML = '<div class="sh-empty">Bienvenido a ' + SelfhostUtils.escapeHtml(data.title || 'este sitio') + '.</div>';
+      return;
+    }
+
+    if (items[0] && items[0].entry && ctaBtn) {
+      ctaBtn.href = items[0].entry;
+    }
+
+    grid.innerHTML = items.map(function (it) {
+      var thumb = (it.type === 'image' && (it.thumb || it.entry))
+        ? '<img class="ld-card-thumb" src="' + SelfhostUtils.escapeHtml(it.thumb || it.entry) + '" alt="' + SelfhostUtils.escapeHtml(it.name) + '" loading="lazy">'
+        : '';
+      var desc = it.description || (it.extra && it.extra.size ? SelfhostUtils.formatBytes(it.extra.size) : 'Recurso disponible');
+      var link = it.entry
+        ? '<a class="ld-card-link" href="' + SelfhostUtils.escapeHtml(it.entry) + '" target="_blank" rel="noopener">Abrir recurso →</a>'
+        : '';
+
+      return '<article class="ld-card">' +
+        '<div>' +
+          thumb +
+          '<h3 class="ld-card-title">' + SelfhostUtils.escapeHtml(it.name) + '</h3>' +
+          '<p class="ld-card-desc">' + SelfhostUtils.escapeHtml(desc) + '</p>' +
+        '</div>' +
+        link +
+      '</article>';
+    }).join('');
+  }).catch(function (err) {
+    grid.innerHTML = '<div class="sh-empty">' + SelfhostUtils.escapeHtml(err.message) + '</div>';
+  });
+})();
